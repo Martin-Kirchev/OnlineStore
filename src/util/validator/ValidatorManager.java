@@ -4,10 +4,10 @@ import util.entity.BaseEntity;
 
 public class ValidatorManager<T extends BaseEntity> {
 
-    private final BaseValidator<T> validator;
+    private BaseValidator<T> validator;
 
-    public ValidatorManager(BaseValidator<T> validator) {
 
+    public void setValidator(BaseValidator<T> validator) {
         this.validator = validator;
     }
 
