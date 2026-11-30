@@ -17,7 +17,7 @@ public abstract class BaseRepository<T extends BaseEntity> {
         return repository.removeIf(instance -> instance.getId() == id);
     }
 
-    public Stream<T> getStream() {
+    protected Stream<T> getStream() {
         return repository.stream();
     }
 
