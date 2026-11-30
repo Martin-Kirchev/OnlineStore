@@ -1,7 +1,7 @@
 package product.variant.attribute;
 
 import util.validator.BaseValidator;
-import util.validator.RegexList;
+import util.list.RegexList;
 
 public class ProductVariantAttributeValidator extends BaseValidator<ProductVariantAttribute> {
 

@@ -1,7 +1,7 @@
 package product;
 
 import util.validator.BaseValidator;
-import util.validator.RegexList;
+import util.list.RegexList;
 
 public class ProductValidator extends BaseValidator<Product> {
 

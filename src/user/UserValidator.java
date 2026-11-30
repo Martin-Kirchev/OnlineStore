@@ -1,7 +1,7 @@
 package user;
 
 import util.validator.BaseValidator;
-import util.validator.RegexList;
+import util.list.RegexList;
 
 public class UserValidator extends BaseValidator<User> {
 

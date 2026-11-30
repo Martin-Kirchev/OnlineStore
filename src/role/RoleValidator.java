@@ -1,7 +1,7 @@
 package role;
 
 import util.validator.BaseValidator;
-import util.validator.RegexList;
+import util.list.RegexList;
 
 public class RoleValidator extends BaseValidator<Role> {
 
