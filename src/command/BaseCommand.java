@@ -2,10 +2,12 @@ package command;
 
 public abstract class BaseCommand implements Command {
 
-    StoreController receiver = StoreController.getInstance();
+    StoreService receiver = StoreService.getInstance();
 
 
-    public StoreController getReceiver() {
+
+    protected StoreService getReceiver() {
         return receiver;
     }
+
 }

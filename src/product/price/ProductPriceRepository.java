@@ -22,4 +22,8 @@ public class ProductPriceRepository extends BaseRepository<ProductPrice> {
                     .orElse(null);
     }
 
+    public void removeProductID(int productId) {
+
+        this.getStream().filter(price -> price.getProductId() == productId).forEach(getRepository()::remove);
+    }
 }

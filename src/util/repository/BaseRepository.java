@@ -1,6 +1,7 @@
 package util.repository;
 
 import util.entity.BaseEntity;
+import util.list.ErrorMessageList;
 
 import java.util.LinkedList;
 import java.util.stream.Stream;
@@ -9,12 +10,20 @@ public abstract class BaseRepository<T extends BaseEntity> {
 
     private final LinkedList<T> repository = new LinkedList<>();
 
-    public boolean add(T instance) {
-        return repository.add(instance);
+    public void add(T instance) {
+
+        if(! repository.add(instance))
+            throw new RuntimeException(ErrorMessageList.repositoryAddFailed(instance.getClass().getSimpleName(), instance.getId()));
     }
 
-    public boolean remove(int id) {
-        return repository.removeIf(instance -> instance.getId() == id);
+    public void remove(T instance) {
+
+        if(! repository.remove(instance))
+            throw new RuntimeException(ErrorMessageList.repositoryRemoveFailed(instance.getClass().getSimpleName(), instance.getId()));
+    }
+
+    public LinkedList<T> getRepository() {
+        return repository;
     }
 
     protected Stream<T> getStream() {

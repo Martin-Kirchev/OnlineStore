@@ -10,9 +10,8 @@ public class ProductReview extends BaseEntity {
     String description;
     String timestamp;
 
-    public ProductReview(int id, int userId, int productId, int rating, String description, String timestamp) {
+    public ProductReview(int userId, int productId, int rating, String description, String timestamp) {
 
-        this.setId(id);
         this.userId = userId;
         this.productId = productId;
         this.rating = rating;

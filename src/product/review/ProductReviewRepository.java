@@ -25,4 +25,17 @@ public class ProductReviewRepository extends BaseRepository<ProductReview> {
         return productReviews.isEmpty() ? null : productReviews;
     }
 
+    public void removeUserId(int userId) {
+
+        LinkedList<ProductReview> userReviews =  findUserReviews(userId);
+
+        for(ProductReview review : userReviews)
+            review.setUserId(-1);
+    }
+
+    public void removeProductID(int productId) {
+
+        this.getStream().filter(price -> price.getProductId() == productId).forEach(getRepository()::remove);
+    }
+
 }

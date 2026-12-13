@@ -1,6 +1,8 @@
 package user;
 
 import util.entity.BaseEntity;
+import util.list.ErrorMessageList;
+import util.status.LogicException;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -14,9 +16,8 @@ public class User extends BaseEntity {
     private String password;
     private final Set<Integer> roleIDs;
 
-    public User(int id, String firstName, String lastName, String address, String email, String password) {
+    public User(String firstName, String lastName, String address, String email, String password) {
 
-        this.setId(id);
         this.firstName = firstName;
         this.lastName = lastName;
         this.address = address;
@@ -65,12 +66,16 @@ public class User extends BaseEntity {
         this.password = password;
     }
 
-    public boolean addRole(int roleID) {
-        return roleIDs.add(roleID);
+    public void addRole(int roleID) {
+
+        if(! roleIDs.add(roleID))
+            throw new LogicException(ErrorMessageList.addNotPossible("Role", "User", getId()));
     }
 
-    public boolean removeRole(int roleID) {
-        return roleIDs.removeIf(id -> id == roleID);
+    public void removeRole(int roleID) {
+
+        if(! roleIDs.remove(roleID))
+            throw new LogicException(ErrorMessageList.removeNotPossible("Role", "User", getId()));
     }
 
     public boolean haveRole(int roleID) {
@@ -80,4 +85,12 @@ public class User extends BaseEntity {
     public Set<Integer> getRoleIDs() {
         return roleIDs;
     }
+
+    @Override
+    public String toString() {
+
+        return String.format("User id=%d, firstName=%s, lastName=%s, address=%s, email=%s, password=%s \n",
+                                getId(), firstName, lastName, address, email, password);
+    }
+
 }

@@ -16,4 +16,9 @@ public class OrderRepository extends BaseRepository<Order> {
         return userOrders.isEmpty() ? null : userOrders;
     }
 
+    public void removeUserId(int userId) {
+
+        findUserOrders(userId).forEach(order -> order.setUserId(-1));
+    }
+
 }

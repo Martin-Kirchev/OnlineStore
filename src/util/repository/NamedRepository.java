@@ -12,4 +12,12 @@ public class NamedRepository<T extends NamedEntity> extends BaseRepository<T> {
                     .orElse(null);
     }
 
+    public void changeInstanceName(NamedEntity instance, String name) {
+
+        if(findByName(name) != null)
+            throw new RuntimeException();
+
+        instance.setName(name);
+    }
+
 }

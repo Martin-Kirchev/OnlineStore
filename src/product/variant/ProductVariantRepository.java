@@ -18,4 +18,20 @@ public class ProductVariantRepository extends BaseRepository<ProductVariant> {
         return productVariants.isEmpty() ? null : productVariants;
     }
 
+    public void removeProductID(int productID) {
+
+        this.getStream()
+                .filter(variant -> variant.getProductId() == productID)
+                .forEach(getRepository()::remove);
+    }
+
+    public boolean checkUnique(ProductVariant variant) {
+
+        return this.getStream()
+                    .filter(v -> v.getProductId() == variant.getProductId() &&
+                            v.getCombinations() == variant.getCombinations())
+                    .findAny()
+                    .isEmpty();
+    }
+
 }

@@ -1,21 +1,24 @@
 package product.variant;
 
 import util.entity.BaseEntity;
+import util.list.ErrorMessageList;
+import util.status.LogicException;
+
+import java.util.HashSet;
+import java.util.Set;
 
 public class ProductVariant extends BaseEntity {
 
-    int productId;
-    int quantity;
-    int attributeId;
-    int valueId;
+    private int productId;
+    private int quantity;
+    private final Set<Pair> combinations;
 
-    public ProductVariant(int id, int productId, int quantity, int attributeId, int valueId) {
+    public ProductVariant(int id, int productId, int quantity) {
 
         this.setId(id);
         this.productId = productId;
         this.quantity = quantity;
-        this.attributeId = attributeId;
-        this.valueId = valueId;
+        this.combinations = new HashSet<>();
     }
 
     public int getProductId() {
@@ -34,19 +37,31 @@ public class ProductVariant extends BaseEntity {
         this.quantity = quantity;
     }
 
-    public int getAttributeId() {
-        return attributeId;
+    public Set<Pair> getCombinations() {
+        return combinations;
     }
 
-    public void setAttributeId(int attributeId) {
-        this.attributeId = attributeId;
+    public void addCombination(int attributeID, int valueID) {
+
+        if(! uniqueAttribute(attributeID))
+            throw new LogicException(ErrorMessageList.productVariantHasAttribute(getId(), productId, attributeID));
+
+        if(! combinations.add(new Pair(attributeID, valueID)))
+            throw new LogicException(ErrorMessageList.addNotPossible("Combination", "Product variant", getId()));
     }
 
-    public int getValueId() {
-        return valueId;
+    public void removeCombination(int attributeID, int valueID) {
+
+        if(! combinations.remove(new Pair(attributeID, valueID)))
+            throw new LogicException(ErrorMessageList.removeNotPossible("Combination", "Product variant", getId()));
     }
 
-    public void setValueId(int valueId) {
-        this.valueId = valueId;
+    public boolean hasCombination(int attributeID, int valueID) {
+
+       return combinations.contains(new Pair(attributeID, valueID));
+    }
+
+    private boolean uniqueAttribute(int attributeID) {
+        return combinations.stream().filter(combination -> combination.attributeID() == attributeID).findAny().isEmpty();
     }
 }

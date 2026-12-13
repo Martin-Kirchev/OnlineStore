@@ -4,10 +4,15 @@ import util.entity.NamedEntity;
 
 public class Role extends NamedEntity {
 
-    public Role(int id, String name) {
+    public Role(String name) {
 
-        this.setId(id);
         this.setName(name);
+    }
+
+    @Override
+    public String toString() {
+
+        return String.format("Role id=%d, name=%s", getId(), getName());
     }
 
 }
