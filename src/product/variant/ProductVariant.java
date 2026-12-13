@@ -2,7 +2,6 @@ package product.variant;
 
 import util.entity.BaseEntity;
 import util.list.ErrorMessageList;
-import util.status.LogicException;
 
 import java.util.HashSet;
 import java.util.Set;

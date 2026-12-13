@@ -1,51 +1,64 @@
 package command;
 
 import category.CategoryRepository;
+import category.CategoryValidator;
 import order.OrderRepository;
+import order.OrderValidator;
 import payment.PaymentRepository;
+import payment.PaymentValidator;
 import product.Product;
 import product.ProductRepository;
+import product.ProductValidator;
 import product.price.ProductPriceRepository;
+import product.price.ProductPriceValidator;
 import product.review.ProductReviewRepository;
+import product.review.ProductReviewValidator;
 import product.variant.ProductVariant;
 import product.variant.ProductVariantRepository;
+import product.variant.ProductVariantValidator;
 import product.variant.attribute.ProductVariantAttributeRepository;
+import product.variant.attribute.ProductVariantAttributeValidator;
 import product.variant.value.ProductVariantValueRepository;
+import product.variant.value.ProductVariantValueValidator;
 import role.Role;
 import role.RoleRepository;
+import role.RoleValidator;
 import user.User;
 import user.UserRepository;
+import user.UserValidator;
 import util.entity.BaseEntity;
 import util.list.ErrorMessageList;
+import util.list.RegexList;
 import util.repository.BaseRepository;
-import util.status.LogicException;
+import util.result.Result;
 
 
 public class StoreService {
 
-    private static StoreService instance;
+    private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
+    private final ProductRepository productRepository;
+    private final ProductPriceRepository priceRepository;
+    private final ProductReviewRepository reviewRepository;
+    private final CategoryRepository categoryRepository;
+    private final ProductVariantRepository variantRepository;
+    private final ProductVariantAttributeRepository attributeRepository;
+    private final ProductVariantValueRepository valueRepository;
+    private final OrderRepository orderRepository;
+    private final PaymentRepository paymentRepository;
 
-    private final UserRepository userRepository = new UserRepository();
-    private final RoleRepository roleRepository = new RoleRepository();
-    private final ProductRepository productRepository = new ProductRepository();
-    private final ProductPriceRepository priceRepository = new ProductPriceRepository();
-    private final ProductReviewRepository reviewRepository = new ProductReviewRepository();
-    private final CategoryRepository categoryRepository = new CategoryRepository();
-    private final ProductVariantRepository variantRepository = new ProductVariantRepository();
-    private final ProductVariantAttributeRepository attributeRepository = new ProductVariantAttributeRepository();
-    private final ProductVariantValueRepository valueRepository = new ProductVariantValueRepository();
-    private final OrderRepository orderRepository = new OrderRepository();
-    private final PaymentRepository paymentRepository = new PaymentRepository();
+    private final UserValidator userValidator;
+    private final RoleValidator roleValidator;
+    private final ProductValidator productValidator;
+    private final ProductPriceValidator priceValidator;
+    private final ProductReviewValidator reviewValidator;
+    private final CategoryValidator categoryValidator;
+    private final ProductVariantValidator variantValidator;
+    private final ProductVariantAttributeValidator attributeValidator;
+    private final ProductVariantValueValidator valueValidator;
+    private final OrderValidator orderValidator;
+    private final PaymentValidator paymentValidator;
 
-    private StoreService() {}
-
-    public static StoreService getInstance() {
-
-        if(instance == null)
-            return instance = new StoreService();
-
-        return instance;
-    }
 
     /* Create workflow: Get Instance -> Check Unique fields -> Execute create */
 
@@ -56,48 +69,47 @@ public class StoreService {
 
     /* Error handling workflow: Controller wants to execute a command -> The state handler executes the command -> Controller check State */
 
-    public Void registerAccount(User user) {
+    public Result registerAccount(User user) {
 
-        if(userRepository.findByEmail(user.getEmail()) != null)
-            throw new LogicException(ErrorMessageList.fieldNotUnique("User", "email", user.getEmail()));
+        if (userValidator.validate(user))
+            return Result.failed("Invalid user data.");
 
-        userRepository.add(user);
+        if (userRepository.findByEmail(user.getEmail()) != null)
+            return Result.failed("An account with this email already exists.");
 
-        return null;
+        if (userRepository.add(user))
+            return Result.failed("Could not register the account.");
+
+        return Result.successful("Account registered successfully.");
     }
 
-    public Void deleteAccount(User user) {
+    public Result deleteAccount(int userID) {
 
-        userRepository.remove(user);
+        if (userRepository.remove(userID))
+            return Result.failed("Could not delete the account.");
 
-        orderRepository.removeUserId(user.getId());
-        reviewRepository.removeUserId(user.getId());
+        orderRepository.removeUserId(userID);
+        reviewRepository.removeUserId(userID);
 
-        return null;
+        return Result.successful("Account deleted successfully.");
     }
 
-    public Void updateAccountInfo(User user, String field, String value) {
+    public Result updateAccountInfo(int userID, String field, String value) {
 
-        switch (field) {
+        User user = userRepository.findById(userID);
+        if (user == null)
+            return Result.failed("User was not found.");
 
-            case "first name" -> user.setFirstName(value);
-            case "last name" -> user.setLastName(value);
-            case "address" -> user.setAddress(value);
-            case "email" -> userRepository.changeUserEmail(user, value);
-            case "password" -> user.setPassword(value);
+        return switch (field) {
 
-            default -> throw new LogicException(ErrorMessageList.fieldNotFound("User", field));
-        }
+            case "first name" -> updateUserFirstName(user, value);
+            case "last name" -> updateUserLastName(user, value);
+            case "address" -> updateUserAddress(user, value);
+            case "email" -> updateUserEmail(user, value);
+            case "password" -> updateUserPassword(user, value);
 
-        return null;
-    }
-
-    public String viewAccountInfo(User user) {
-
-        String userInfo = user.toString();
-        String roleInfo = roleRepository.getRolesToString(user.getRoleIDs());
-
-        return String.format("%s Roles: \n %s \n", userInfo, roleInfo);
+            default -> Result.failed("Unknown account field.");
+        };
     }
 
     public String viewAllAccountsInfo() {
@@ -124,7 +136,7 @@ public class StoreService {
 
     public Void createRole(Role role) {
 
-        if(roleRepository.findByName(role.getName()) != null)
+        if (roleRepository.findByName(role.getName()) != null)
             throw new LogicException(ErrorMessageList.fieldNotUnique("Role", "name", role.getName()));
 
         roleRepository.add(role);
@@ -170,7 +182,7 @@ public class StoreService {
 
     public Void createProduct(Product product) {
 
-        if(productRepository.findByName(product.getName()) != null)
+        if (productRepository.findByName(product.getName()) != null)
             throw new LogicException(ErrorMessageList.fieldNotUnique("Product", "name", product.getName()));
 
         productRepository.add(product);
@@ -204,7 +216,7 @@ public class StoreService {
 
     public Void createProductVariant(ProductVariant variant) {
 
-        if(! variantRepository.checkUnique(variant))
+        if (! variantRepository.checkUnique(variant))
             throw new LogicException(ErrorMessageList.productVariantNotUnique(variant.getProductId()));
 
         variantRepository.add(variant);
@@ -213,7 +225,7 @@ public class StoreService {
 
     public Void deleteProductVariant(ProductVariant variant) {
 
-        if(! variantRepository.checkUnique(variant))
+        if (! variantRepository.checkUnique(variant))
             throw new LogicException(ErrorMessageList.productVariantNotUnique(variant.getProductId()));
 
         variantRepository.add(variant);
@@ -236,53 +248,52 @@ public class StoreService {
 
     /* Helper Functions */
 
-    public  <T extends BaseEntity> T findInstance(BaseRepository<T> repository, int instanceID) {
+    private Result updateUserFirstName(User user, String value) {
 
-        return repository.findById(instanceID);
+        if (userValidator.validateField(value, RegexList.userName))
+            return Result.failed("Invalid first name.");
+
+        user.setFirstName(value);
+        return Result.successful("First name updated successfully.");
     }
 
+    private Result updateUserLastName(User user, String value) {
 
-    public UserRepository getUserRepository() {
-        return userRepository;
+        if (userValidator.validateField(value, RegexList.userName))
+            return Result.failed("Invalid last name.");
+
+        user.setLastName(value);
+        return Result.successful("Last name updated successfully.");
     }
 
-    public RoleRepository getRoleRepository() {
-        return roleRepository;
+    private Result updateUserAddress(User user, String value) {
+
+        if (userValidator.validateField(value, RegexList.userAddress))
+            return Result.failed("Invalid address.");
+
+        user.setAddress(value);
+        return Result.successful("Address updated successfully.");
     }
 
-    public ProductRepository getProductRepository() {
-        return productRepository;
+    private Result updateUserEmail(User user, String value) {
+
+        if (userValidator.validateField(value, RegexList.userEmail))
+            return Result.failed("Invalid email.");
+
+        if (userRepository.isUniqueEmail(value))
+            return Result.failed("Could not update email.");
+
+        user.setEmail(value);
+        return Result.successful("Email updated successfully.");
     }
 
-    public ProductPriceRepository getPriceRepository() {
-        return priceRepository;
+    private Result updateUserPassword(User user, String value) {
+
+        if (userValidator.validateField(value, RegexList.userPassword))
+            return Result.failed("Invalid password.");
+
+        user.setPassword(value);
+        return Result.successful("Password updated successfully.");
     }
 
-    public ProductReviewRepository getReviewRepository() {
-        return reviewRepository;
-    }
-
-    public CategoryRepository getCategoryRepository() {
-        return categoryRepository;
-    }
-
-    public ProductVariantRepository getVariantRepository() {
-        return variantRepository;
-    }
-
-    public ProductVariantAttributeRepository getAttributeRepository() {
-        return attributeRepository;
-    }
-
-    public ProductVariantValueRepository getValueRepository() {
-        return valueRepository;
-    }
-
-    public OrderRepository getOrderRepository() {
-        return orderRepository;
-    }
-
-    public PaymentRepository getPaymentRepository() {
-        return paymentRepository;
-    }
 }

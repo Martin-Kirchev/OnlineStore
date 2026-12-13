@@ -1,24 +1,32 @@
 package command;
 
-import util.status.CommandStateHandler;
+import user.User;
+import util.result.Result;
 
 import java.util.LinkedList;
 
 public class Controller {
 
-    private final UserInterface ui = UserInterface.getInstance();
+    private final UserInterface ui;
+    private User currentUser;
 
 
     public void start() {
 
-        LinkedList<Object> input = ui.getInput();
+        currentUser = ui.getLoginInput();
+        Result authentication = Authenticator.check(currentUser);
 
-        Command command = CommandCreator.create(input);
+        while(true) {
 
-        CommandStateHandler stateHandler = new CommandStateHandler();
-        stateHandler.executeCommand(command);
+            LinkedList<Object> input = ui.getInput();
 
+            Result authorization = Authorizator.check(currentUser);
+            Command command = CommandCreator.create(input);
 
+            Result commandResult = command.execute();
+
+            //output/brake
+        }
     }
 
 }

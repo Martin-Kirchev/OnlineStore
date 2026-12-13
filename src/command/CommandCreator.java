@@ -1,6 +1,5 @@
 package command;
 
-import command.list.CommandList;
 import command.list.CreateUserCommand;
 import user.User;
 
@@ -8,14 +7,16 @@ import java.util.LinkedList;
 
 public class CommandCreator {
 
-    public static Command create(LinkedList<Object> input) {
+    private final StoreService receiver;
 
-        CommandList commandList = (CommandList) input.get(0);
+    public Command create(LinkedList<Object> input) {
+
+        String commandName= input.get(0).toString();
         Command command = null;
 
-        switch (commandList) {
+        switch (commandName) {
 
-            case REGISTER_USER: command = new CreateUserCommand((User) input.get(1)); break;
+            case "register user": command = new CreateUserCommand(receiver, (User) input.get(1)); break;
 
 
         };

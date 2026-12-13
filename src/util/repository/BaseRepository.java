@@ -10,16 +10,12 @@ public abstract class BaseRepository<T extends BaseEntity> {
 
     private final LinkedList<T> repository = new LinkedList<>();
 
-    public void add(T instance) {
-
-        if(! repository.add(instance))
-            throw new RuntimeException(ErrorMessageList.repositoryAddFailed(instance.getClass().getSimpleName(), instance.getId()));
+    public boolean add(T instance) {
+        return repository.add(instance);
     }
 
-    public void remove(T instance) {
-
-        if(! repository.remove(instance))
-            throw new RuntimeException(ErrorMessageList.repositoryRemoveFailed(instance.getClass().getSimpleName(), instance.getId()));
+    public boolean remove(int ID) {
+        return repository.removeIf(instance -> instance.getId() == ID);
     }
 
     public LinkedList<T> getRepository() {

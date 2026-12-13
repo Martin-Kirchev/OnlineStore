@@ -6,21 +6,15 @@ import util.list.RegexList;
 public class UserValidator extends BaseValidator<User> {
 
     @Override
-    public void validate(User user) {
+    public boolean validate(User user) {
 
-        isNotNull("User", user);
-
-        validateField("User id", user.getId());
-
-        validateField("User firstName", user.getFirstName(), RegexList.userName);
-
-        validateField("User lastName", user.getLastName(), RegexList.userName);
-
-        validateField("User address", user.getAddress(), RegexList.userAddress);
-
-        validateField("User email", user.getEmail(), RegexList.userEmail);
-
-        validateField("User password", user.getPassword(), RegexList.userPassword);
+        return isNotNull(user) &&
+                validateField(user.getId()) &&
+                validateField(user.getFirstName(), RegexList.userName) &&
+                validateField(user.getLastName(), RegexList.userName)&&
+                validateField(user.getAddress(), RegexList.userAddress)&&
+                validateField(user.getEmail(), RegexList.userEmail)&&
+                validateField(user.getPassword(), RegexList.userPassword);
     }
 
 }
