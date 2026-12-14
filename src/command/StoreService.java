@@ -112,14 +112,26 @@ public class StoreService {
         };
     }
 
-    public String viewAllAccountsInfo() {
+    public Result viewAccountInfo(int userID) {
+
+        User user = userRepository.findById(userID);
+        if (user == null)
+            return Result.failed("User was not found.");
+
+        String userInfo = user.toString();
+        String roleInfo = roleRepository.getRolesToString(user.getRoleIDs());
+
+        return Result.successful("User information was found.", String.format("%s Roles: \n %s \n", userInfo, roleInfo));
+    }
+
+    public Result viewAllAccountsInfo() {
 
         StringBuilder info = new StringBuilder();
 
         for(User user : userRepository.getRepository())
-            info.append(viewAccountInfo(user));
+            info.append(viewAccountInfo(user.getId()).getData().toString());
 
-        return info.toString();
+        return Result.successful("Users information was found.", info.toString());
     }
 
     public Void createAccountRole(User user, Role role) {
