@@ -25,13 +25,4 @@ public class ProductVariantRepository extends BaseRepository<ProductVariant> {
                 .forEach(getRepository()::remove);
     }
 
-    public boolean checkUnique(ProductVariant variant) {
-
-        return this.getStream()
-                    .filter(v -> v.getProductId() == variant.getProductId() &&
-                            v.getCombinations() == variant.getCombinations())
-                    .findAny()
-                    .isEmpty();
-    }
-
 }
