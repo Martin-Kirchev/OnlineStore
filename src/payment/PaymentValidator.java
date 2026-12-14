@@ -6,16 +6,12 @@ import util.list.RegexList;
 public class PaymentValidator extends BaseValidator<Payment> {
 
     @Override
-    public void validate(Payment payment) {
+    public boolean validate(Payment payment) {
 
-        isNotNull("Payment", payment);
-
-        validateField("Payment id", payment.getId());
-
-        validateField("Payment type", payment.getType(), RegexList.paymentType);
-
-        validateField("Payment status", payment.getStatus(), RegexList.paymentStatus);
-
-        validateField("Payment price", payment.getPrice());
+        return isNotNull(payment) &&
+                validateField(payment.getId()) &&
+                validateField(payment.getType(), RegexList.paymentType) &&
+                validateField(payment.getStatus(), RegexList.paymentStatus) &&
+                validateField(payment.getPrice());
     }
 }

@@ -6,15 +6,12 @@ import util.list.RegexList;
 public class OrderValidator extends BaseValidator<Order> {
 
     @Override
-    public void validate(Order order) {
+    public boolean validate(Order order) {
 
-        isNotNull("Order", order);
-
-        validateField("Order user id", order.getUserId());
-
-        validateField("Order timestamp", order.getTimestamp(), RegexList.timestamp);
-
-        validateField("Order payment id", order.getPaymentId());
+        return isNotNull(order) &&
+                validateField(order.getUserId()) &&
+                validateField(order.getTimestamp(), RegexList.timestamp) &&
+                validateField(order.getPaymentId());
     }
 
 }

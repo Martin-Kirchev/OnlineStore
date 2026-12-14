@@ -26,4 +26,36 @@ public abstract class BaseValidator<T extends BaseEntity> implements Validator<T
         return fieldValue > 0;
     }
 
+    public boolean validateInteger(String fieldValue) {
+
+        if (! isNotNull(fieldValue))
+            return false;
+
+        try {
+
+            Integer.parseInt(fieldValue);
+            return true;
+
+        } catch (NumberFormatException exception) {
+
+            return false;
+        }
+    }
+
+    public boolean validateDouble(String fieldValue) {
+
+        if (! isNotNull(fieldValue))
+            return false;
+
+        try {
+
+            Double.parseDouble(fieldValue);
+            return true;
+
+        } catch (NumberFormatException exception) {
+
+            return false;
+        }
+    }
+
 }
