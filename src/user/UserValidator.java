@@ -9,7 +9,6 @@ public class UserValidator extends BaseValidator<User> {
     public boolean validate(User user) {
 
         return isNotNull(user) &&
-                validateField(user.getId()) &&
                 validateField(user.getFirstName(), RegexList.userName) &&
                 validateField(user.getLastName(), RegexList.userName)&&
                 validateField(user.getAddress(), RegexList.userAddress)&&

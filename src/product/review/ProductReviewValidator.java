@@ -9,8 +9,6 @@ public class ProductReviewValidator extends BaseValidator<ProductReview> {
     public boolean validate(ProductReview review) {
 
         return isNotNull(review) &&
-                validateField(review.getUserId()) &&
-                validateField(review.getProductId()) &&
                 validateField(review.getRating()) &&
                 validateField(review.getDescription(), RegexList.reviewDescription) &&
                 validateField(review.getTimestamp(), RegexList.timestamp);

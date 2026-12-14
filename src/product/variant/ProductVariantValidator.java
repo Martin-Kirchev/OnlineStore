@@ -8,8 +8,6 @@ public class ProductVariantValidator extends BaseValidator<ProductVariant> {
     public boolean validate(ProductVariant variant) {
 
         return isNotNull(variant) &&
-                validateField(variant.getId()) &&
-                validateField(variant.getProductId()) &&
                 validateField(variant.getQuantity());
     }
 

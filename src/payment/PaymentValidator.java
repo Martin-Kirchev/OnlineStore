@@ -9,7 +9,6 @@ public class PaymentValidator extends BaseValidator<Payment> {
     public boolean validate(Payment payment) {
 
         return isNotNull(payment) &&
-                validateField(payment.getId()) &&
                 validateField(payment.getType(), RegexList.paymentType) &&
                 validateField(payment.getStatus(), RegexList.paymentStatus) &&
                 validateField(payment.getPrice());

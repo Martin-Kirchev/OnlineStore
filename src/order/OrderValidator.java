@@ -9,9 +9,7 @@ public class OrderValidator extends BaseValidator<Order> {
     public boolean validate(Order order) {
 
         return isNotNull(order) &&
-                validateField(order.getUserId()) &&
-                validateField(order.getTimestamp(), RegexList.timestamp) &&
-                validateField(order.getPaymentId());
+                validateField(order.getTimestamp(), RegexList.timestamp);
     }
 
 }

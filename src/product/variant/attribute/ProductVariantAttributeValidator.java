@@ -9,7 +9,6 @@ public class ProductVariantAttributeValidator extends BaseValidator<ProductVaria
     public boolean validate(ProductVariantAttribute attribute) {
 
         return isNotNull(attribute) &&
-                validateField(attribute.getId()) &&
                 validateField(attribute.getName(), RegexList.baseName);
     }
 

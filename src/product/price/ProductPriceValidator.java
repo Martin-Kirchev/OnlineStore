@@ -9,8 +9,6 @@ public class ProductPriceValidator extends BaseValidator<ProductPrice> {
     public boolean validate(ProductPrice price) {
 
         return isNotNull(price) &&
-                validateField(price.getId()) &&
-                validateField(price.getProductId()) &&
                 validateField(price.getTimestamp(), RegexList.timestamp) &&
                 validateField(price.getPrice());
     }
