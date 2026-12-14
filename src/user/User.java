@@ -1,7 +1,6 @@
 package user;
 
 import util.entity.BaseEntity;
-import util.list.ErrorMessageList;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -65,16 +64,14 @@ public class User extends BaseEntity {
         this.password = password;
     }
 
-    public void addRole(int roleID) {
+    public boolean addRole(int roleID) {
 
-        if(! roleIDs.add(roleID))
-            throw new LogicException(ErrorMessageList.addNotPossible("Role", "User", getId()));
+        return roleIDs.add(roleID);
     }
 
-    public void removeRole(int roleID) {
+    public boolean removeRole(int roleID) {
 
-        if(! roleIDs.remove(roleID))
-            throw new LogicException(ErrorMessageList.removeNotPossible("Role", "User", getId()));
+        return roleIDs.remove(roleID);
     }
 
     public boolean haveRole(int roleID) {

@@ -6,19 +6,14 @@ import util.list.RegexList;
 public class ProductReviewValidator extends BaseValidator<ProductReview> {
 
     @Override
-    public void validate(ProductReview review) {
+    public boolean validate(ProductReview review) {
 
-        isNotNull("Review", review);
-
-        validateField("Review user id", review.getUserId());
-
-        validateField("Review product id", review.getProductId());
-
-        validateField("Review rating", review.getRating());
-
-        validateField("Review description", review.getDescription(), RegexList.reviewDescription);
-
-        validateField("Review timestamp", review.getTimestamp(), RegexList.timestamp);
+        return isNotNull(review) &&
+                validateField(review.getUserId()) &&
+                validateField(review.getProductId()) &&
+                validateField(review.getRating()) &&
+                validateField(review.getDescription(), RegexList.reviewDescription) &&
+                validateField(review.getTimestamp(), RegexList.timestamp);
     }
 
 }

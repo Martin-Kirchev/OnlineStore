@@ -45,7 +45,7 @@ public class Result {
     }
 
     public String getMessage() {
-        return message
+        return message;
     }
 
     public Object getData() {

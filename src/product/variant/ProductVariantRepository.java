@@ -20,8 +20,7 @@ public class ProductVariantRepository extends BaseRepository<ProductVariant> {
 
     public void removeProductID(int productID) {
 
-        this.getStream()
-                .filter(variant -> variant.getProductId() == productID)
-                .forEach(getRepository()::remove);
+        this.getRepository()
+                .removeIf(variant -> variant.getProductId() == productID);
     }
 }

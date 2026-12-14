@@ -1,4 +1,4 @@
-package product.variant.combinations;
+package product.variant.combination;
 
 public class ProductVariantCombination {
 

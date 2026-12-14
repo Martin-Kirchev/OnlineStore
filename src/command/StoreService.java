@@ -4,6 +4,7 @@ import category.CategoryRepository;
 import category.CategoryValidator;
 import order.OrderRepository;
 import order.OrderValidator;
+import order.item.OrderItemRepository;
 import payment.PaymentRepository;
 import payment.PaymentValidator;
 import product.Product;
@@ -16,8 +17,10 @@ import product.review.ProductReviewValidator;
 import product.variant.ProductVariant;
 import product.variant.ProductVariantRepository;
 import product.variant.ProductVariantValidator;
+import product.variant.attribute.ProductVariantAttribute;
 import product.variant.attribute.ProductVariantAttributeRepository;
 import product.variant.attribute.ProductVariantAttributeValidator;
+import product.variant.combination.ProductVariantCombinationRepository;
 import product.variant.value.ProductVariantValueRepository;
 import product.variant.value.ProductVariantValueValidator;
 import role.Role;
@@ -26,25 +29,28 @@ import role.RoleValidator;
 import user.User;
 import user.UserRepository;
 import user.UserValidator;
-import util.entity.BaseEntity;
-import util.list.ErrorMessageList;
 import util.list.RegexList;
-import util.repository.BaseRepository;
 import util.result.Result;
 
 
 public class StoreService {
 
     private final UserRepository userRepository;
+
     private final RoleRepository roleRepository;
+
+    private final CategoryRepository categoryRepository;
+
     private final ProductRepository productRepository;
     private final ProductPriceRepository priceRepository;
     private final ProductReviewRepository reviewRepository;
-    private final CategoryRepository categoryRepository;
     private final ProductVariantRepository variantRepository;
     private final ProductVariantAttributeRepository attributeRepository;
+    private final ProductVariantCombinationRepository variantCombinationsRepository;
     private final ProductVariantValueRepository valueRepository;
+
     private final OrderRepository orderRepository;
+    private final OrderItemRepository orderItemRepository;
     private final PaymentRepository paymentRepository;
 
     private final UserValidator userValidator;
@@ -60,41 +66,34 @@ public class StoreService {
     private final PaymentValidator paymentValidator;
 
 
-    /* Create workflow: Get Instance -> Check Unique fields -> Execute create */
 
-    /* Create workflow: Get Instance -> Check Unique fields -> Execute create */
-    /* Delete workflow: Get Instance -> Execute delete -> Delete/Update any instance references */
-    /* Update workflow: Get Instance -> Select field needed for update -> Check Unique fields -> Execute update */
-    /* View workflow: Get Instance -> Execute toString() -> return String */
+    public Result createUser(User user) {
 
-    /* Error handling workflow: Controller wants to execute a command -> The state handler executes the command -> Controller check State */
-
-    public Result registerAccount(User user) {
-
-        if (userValidator.validate(user))
+        if (! userValidator.validate(user))
             return Result.failed("Invalid user data.");
 
-        if (userRepository.findByEmail(user.getEmail()) != null)
-            return Result.failed("An account with this email already exists.");
+        if (! userRepository.isUnique(user))
+            return Result.failed("User with this email already exists.");
 
-        if (userRepository.add(user))
-            return Result.failed("Could not register the account.");
+        userRepository.add(user);
 
-        return Result.successful("Account registered successfully.");
+        return Result.successful("User created successfully.");
     }
 
-    public Result deleteAccount(int userID) {
+    public Result deleteUser(int userID) {
 
-        if (userRepository.remove(userID))
-            return Result.failed("Could not delete the account.");
+        User user = userRepository.findById(userID);
+        if (user == null)
+            return Result.failed("User doesn't exist.");
 
+        userRepository.remove(user);
         orderRepository.removeUserId(userID);
         reviewRepository.removeUserId(userID);
 
         return Result.successful("Account deleted successfully.");
     }
 
-    public Result updateAccountInfo(int userID, String field, String value) {
+    public Result updateAccount(int userID, String field, String value) {
 
         User user = userRepository.findById(userID);
         if (user == null)
@@ -112,157 +111,166 @@ public class StoreService {
         };
     }
 
-    public Result viewAccountInfo(int userID) {
+    public Result giveUserRole(int userID, int roleID) {
 
         User user = userRepository.findById(userID);
         if (user == null)
             return Result.failed("User was not found.");
 
-        String userInfo = user.toString();
-        String roleInfo = roleRepository.getRolesToString(user.getRoleIDs());
+        if (roleRepository.findById(roleID) == null)
+            return Result.failed("User was not found.");
 
-        return Result.successful("User information was found.", String.format("%s Roles: \n %s \n", userInfo, roleInfo));
-    }
+        if (! user.addRole(roleID))
+            return Result.failed("Could not add role to user.");
 
-    public Result viewAllAccountsInfo() {
-
-        StringBuilder info = new StringBuilder();
-
-        for(User user : userRepository.getRepository())
-            info.append(viewAccountInfo(user.getId()).getData().toString());
-
-        return Result.successful("Users information was found.", info.toString());
-    }
-
-    public Void createAccountRole(User user, Role role) {
-
-        user.addRole(role.getId());
-        return null;
+        return Result.successful("Role added successfully.");
    }
 
-    public Void removeAccountRole(User user, Role role) {
+    public Result removeUserRole(int userID, int roleID) {
 
-        user.removeRole(role.getId());
-        return null;
+        User user = userRepository.findById(userID);
+        if (user == null)
+            return Result.failed("User was not found.");
+
+        if (! user.removeRole(roleID))
+            return Result.failed("Could not remove role from user.");
+
+        return Result.successful("Role added successfully.");
     }
 
-    public Void createRole(Role role) {
+    public Result createRole(Role role) {
 
-        if (roleRepository.findByName(role.getName()) != null)
-            throw new LogicException(ErrorMessageList.fieldNotUnique("Role", "name", role.getName()));
+        if (! roleValidator.validate(role))
+            return Result.failed("Invalid role data.");
+
+        if (roleRepository.isUnique(role))
+            return Result.failed("A role with this name already exists.");
 
         roleRepository.add(role);
 
-        return null;
+        return Result.successful("Role created successfully.");
     }
 
-    public Void deleteRole(Role role) {
+    public Result deleteRole(int roleID) {
+
+        Role role = roleRepository.findById(roleID);
+        if (role == null)
+            return Result.failed("Role doesn't exist.");
 
         roleRepository.remove(role);
+        userRepository.removeRoleID(roleID);
 
-        userRepository.removeRoleID(role.getId());
-
-        return null;
+        return Result.successful("Role deleted successfully.");
     }
 
-    public Void updateRoleInfo(Role role, RoleField field, String value) {
+    public Result updateRole(int roleID, String field, String value) {
 
-        switch (field) {
+        Role role = roleRepository.findById(roleID);
+        if (role == null)
+            return Result.failed("Role was not found.");
 
-            case NAME -> roleRepository.changeInstanceName(role, value);
+        return switch (field) {
 
-            default -> throw new LogicException(ErrorMessageList.fieldNotFound("Role", field.toString()));
-        }
+            case "name" -> updateRoleName(role, value);
 
-        return null;
+            default -> Result.failed("Unknown role field.");
+        };
     }
 
-    public String viewRoleInfo(Role role) {
+    public Result createProduct(Product product) {
 
-        return role.toString();
-    }
+        if (! productValidator.validate(product))
+            return Result.failed("Invalid product data.");
 
-    public String viewALLRolesInfo() {
-
-        StringBuilder info = new StringBuilder();
-
-        for(Role role : roleRepository.getRepository())
-            info.append(viewRoleInfo(role));
-
-        return info.toString();
-    }
-
-    public Void createProduct(Product product) {
-
-        if (productRepository.findByName(product.getName()) != null)
-            throw new LogicException(ErrorMessageList.fieldNotUnique("Product", "name", product.getName()));
+        if (! productRepository.isUnique(product))
+            return Result.failed("An product with this name already exists.");
 
         productRepository.add(product);
-        return null;
+
+        return Result.successful("Product created successfully.");
     }
 
-    public Void deleteProduct(Product product) {
+    public Result deleteProduct(int productID) {
+
+        Product product = productRepository.findById(productID);
+        if (product == null)
+            return Result.failed("Product doesn't exist.");
 
         productRepository.remove(product);
+        priceRepository.removeProductID(productID);
+        reviewRepository.removeProductID(productID);
+        categoryRepository.removeProductID(productID);
+        variantRepository.removeProductID(productID);
 
-        priceRepository.removeProductID(product.getId());
-        reviewRepository.removeProductID(product.getId());
-        categoryRepository.removeProductID(product.getId());
-        variantRepository.removeProductID(product.getId());
-
-        return null;
+        return Result.successful("Product deleted successfully.");
     }
 
-    public Void updateProductInfo(Product product, ProductField field, String value) {
+    public Result updateProduct(int productID, String field, String value) {
 
-        switch (field) {
+        Product product = productRepository.findById(productID);
+        if (product == null)
+            return Result.failed("Product was not found.");
 
-            case NAME -> productRepository.changeInstanceName(product, value);
-            case DESCRIPTION -> product.setDescription(value);
+        return switch (field) {
 
-            default -> throw new LogicException(ErrorMessageList.fieldNotFound("Product", field.toString()));
-        }
+            case "name" -> updateProductName(product, value);
+            case "description" -> updateProductDescription(product, value);
 
-        return null;
+            default -> Result.failed("Unknown product field.");
+        };
     }
 
-    public Void createProductVariant(ProductVariant variant) {
+    public Result createProductVariant(ProductVariant variant) {}
 
-        if (! variantRepository.checkUnique(variant))
-            throw new LogicException(ErrorMessageList.productVariantNotUnique(variant.getProductId()));
+    public Result deleteProductVariant(int variantID) {}
 
-        variantRepository.add(variant);
-        return null;
+    public Result updateProductVariant(int variantID, String field, String value) {}
+
+    public Result createProductVariantAttribute(ProductVariantAttribute attribute) {
+
+        if (! attributeValidator.validate(attribute))
+            return Result.failed("Invalid attribute data.");
+
+        if (! attributeRepository.isUnique(attribute))
+            return Result.failed("An attribute with this name already exists.");
+
+        attributeRepository.add(attribute);
+
+        return Result.successful("Attribute created successfully.");
     }
 
-    public Void deleteProductVariant(ProductVariant variant) {
+    public Result deleteProductVariantAttribute(int attributeID) {
 
-        if (! variantRepository.checkUnique(variant))
-            throw new LogicException(ErrorMessageList.productVariantNotUnique(variant.getProductId()));
+        ProductVariantAttribute attribute = attributeRepository.findById(attributeID);
+        if (attribute == null)
+            return Result.failed("Attribute doesn't exist.");
 
-        variantRepository.add(variant);
-        return null;
+        attributeRepository.remove(attribute);
+        variantCombinationsRepository.removeAttribute(attributeID);
+
+        return Result.successful("Account deleted successfully.");
     }
 
-    public Void updateProductVariantInfo(Role role, RoleField field, String value) {
+    public Result updateProductVariantAttribute(int attributeID, String field, String value) {
 
-        switch (field) {
+        ProductVariantAttribute attribute = attributeRepository.findById(attributeID);
+        if (attribute == null)
+            return Result.failed("Attribute was not found.");
 
-            case NAME -> roleRepository.changeInstanceName(role, value);
+        return switch (field) {
 
-            default -> throw new LogicException(ErrorMessageList.fieldNotFound("Role", field.toString()));
-        }
+            case "name" -> updateAttributedName(attribute, value);
 
-        return null;
+            default -> Result.failed("Unknown attribute field.");
+        };
     }
-
 
 
     /* Helper Functions */
 
     private Result updateUserFirstName(User user, String value) {
 
-        if (userValidator.validateField(value, RegexList.userName))
+        if (! userValidator.validateField(value, RegexList.userName))
             return Result.failed("Invalid first name.");
 
         user.setFirstName(value);
@@ -271,7 +279,7 @@ public class StoreService {
 
     private Result updateUserLastName(User user, String value) {
 
-        if (userValidator.validateField(value, RegexList.userName))
+        if (! userValidator.validateField(value, RegexList.userName))
             return Result.failed("Invalid last name.");
 
         user.setLastName(value);
@@ -280,7 +288,7 @@ public class StoreService {
 
     private Result updateUserAddress(User user, String value) {
 
-        if (userValidator.validateField(value, RegexList.userAddress))
+        if (! userValidator.validateField(value, RegexList.userAddress))
             return Result.failed("Invalid address.");
 
         user.setAddress(value);
@@ -289,11 +297,11 @@ public class StoreService {
 
     private Result updateUserEmail(User user, String value) {
 
-        if (userValidator.validateField(value, RegexList.userEmail))
+        if (! userValidator.validateField(value, RegexList.userEmail))
             return Result.failed("Invalid email.");
 
-        if (userRepository.isUniqueEmail(value))
-            return Result.failed("Could not update email.");
+        if (userRepository.findByEmail(value) != null)
+            return Result.failed("Email is not unique.");
 
         user.setEmail(value);
         return Result.successful("Email updated successfully.");
@@ -306,6 +314,51 @@ public class StoreService {
 
         user.setPassword(value);
         return Result.successful("Password updated successfully.");
+    }
+
+    private Result updateRoleName(Role role, String value) {
+
+        if (! roleValidator.validateField(value, RegexList.baseName))
+            return Result.failed("Invalid name.");
+
+        if (! roleRepository.isNameUnique(value))
+            return Result.failed("Name is not unique");
+
+        role.setName(value);
+        return Result.successful("Name updated successfully.");
+    }
+
+    private Result updateProductName(Product product, String value) {
+
+        if (! productValidator.validateField(value, RegexList.productName))
+            return Result.failed("Invalid name.");
+
+        if (! productRepository.isNameUnique(value))
+            return Result.failed("Name is not unique");
+
+        product.setName(value);
+        return Result.successful("Name updated successfully.");
+    }
+
+    private Result updateProductDescription(Product product, String value) {
+
+        if (! productValidator.validateField(value, RegexList.productDescription))
+            return Result.failed("Invalid description.");
+
+        product.setDescription(value);
+        return Result.successful("Description updated successfully.");
+    }
+
+    private Result updateAttributedName(ProductVariantAttribute attribute, String value) {
+
+        if (! attributeValidator.validateField(value, RegexList.baseName))
+            return Result.failed("Invalid name.");
+
+        if (! attributeRepository.isNameUnique(value))
+            return Result.failed("Name is not unique");
+
+        attribute.setName(value);
+        return Result.successful("Name updated successfully.");
     }
 
 }

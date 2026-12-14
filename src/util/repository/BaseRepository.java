@@ -5,16 +5,16 @@ import util.entity.BaseEntity;
 import java.util.LinkedList;
 import java.util.stream.Stream;
 
-public abstract class BaseRepository<T extends BaseEntity> {
+public abstract class BaseRepository<T extends BaseEntity> implements Repository<T> {
 
     private final LinkedList<T> repository = new LinkedList<>();
 
-    public boolean add(T instance) {
-        return repository.add(instance);
+    public void add(T instance) {
+        repository.add(instance);
     }
 
-    public boolean remove(int ID) {
-        return repository.removeIf(instance -> instance.getId() == ID);
+    public void remove(T instance) {
+        repository.remove(instance);
     }
 
     protected LinkedList<T> getRepository() {

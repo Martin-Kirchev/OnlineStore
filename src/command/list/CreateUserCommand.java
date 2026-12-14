@@ -3,6 +3,7 @@ package command.list;
 import command.BaseCommand;
 import command.StoreService;
 import user.User;
+import util.result.Result;
 
 public class CreateUserCommand extends BaseCommand {
 
@@ -16,8 +17,7 @@ public class CreateUserCommand extends BaseCommand {
 
     @Override
     public Result execute() {
-
-        return this.getReceiver().registerAccount(user);
+        return this.getReceiver().createUser(user);
     }
 
 }

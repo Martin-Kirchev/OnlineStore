@@ -6,14 +6,11 @@ import util.list.RegexList;
 public class ProductValidator extends BaseValidator<Product> {
 
     @Override
-    public void validate(Product product) {
+    public boolean validate(Product product) {
 
-        isNotNull("Product", product);
-
-        validateField("Product id", product.getId());
-
-        validateField("Product name", product.getName(), RegexList.productName);
-
-        validateField("Product description", product.getDescription(), RegexList.productDescription);
+        return isNotNull(product) &&
+                validateField(product.getId()) &&
+                validateField(product.getName(), RegexList.productName) &&
+                validateField(product.getDescription(), RegexList.productDescription);
     }
 }
