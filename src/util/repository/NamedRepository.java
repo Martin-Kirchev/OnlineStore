@@ -1,8 +1,9 @@
 package util.repository;
 
+import category.Category;
 import util.entity.NamedEntity;
 
-public class NamedRepository<T extends NamedEntity> extends BaseRepository<T> {
+public abstract class NamedRepository<T extends NamedEntity> extends BaseRepository<T> {
 
     public T findByName(String name) {
 
@@ -11,13 +12,4 @@ public class NamedRepository<T extends NamedEntity> extends BaseRepository<T> {
                     .findFirst()
                     .orElse(null);
     }
-
-    public void changeInstanceName(NamedEntity instance, String name) {
-
-        if(findByName(name) != null)
-            throw new RuntimeException();
-
-        instance.setName(name);
-    }
-
 }

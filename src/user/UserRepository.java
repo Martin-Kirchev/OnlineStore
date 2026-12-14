@@ -16,8 +16,9 @@ public class UserRepository extends BaseRepository<User> {
         this.getStream().forEach(user -> user.removeRole(roleID));
     }
 
-    public boolean isUniqueEmail(String email) {
-        return findByEmail(email) == null;
+    @Override
+    public boolean isUnique(User user) {
+        return findByEmail(user.getEmail()) == null;
     }
 
 }

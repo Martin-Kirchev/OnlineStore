@@ -32,5 +32,8 @@ public class CategoryRepository extends NamedRepository<Category> {
         findProductCategories(productID).forEach(category -> category.removeProduct(productID));
     }
 
-
+    @Override
+    public boolean isUnique(Category category) {
+        return findByName(category.getName()) == null;
+    }
 }

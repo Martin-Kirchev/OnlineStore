@@ -1,7 +1,6 @@
 package util.repository;
 
 import util.entity.BaseEntity;
-import util.list.ErrorMessageList;
 
 import java.util.LinkedList;
 import java.util.stream.Stream;
@@ -18,7 +17,7 @@ public abstract class BaseRepository<T extends BaseEntity> {
         return repository.removeIf(instance -> instance.getId() == ID);
     }
 
-    public LinkedList<T> getRepository() {
+    protected LinkedList<T> getRepository() {
         return repository;
     }
 
@@ -32,6 +31,10 @@ public abstract class BaseRepository<T extends BaseEntity> {
                 .filter(instance -> instance.getId() == id)
                 .findFirst()
                 .orElse(null);
+    }
+
+    public boolean isUnique(T instance) {
+        return true;
     }
 
 }

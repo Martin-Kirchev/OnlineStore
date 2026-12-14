@@ -11,4 +11,9 @@ public class RoleRepository extends NamedRepository<Role> {
         return roleIds.stream().map(roleId -> String.format("%s \n", findById(roleId).getName())).toString();
     }
 
+    @Override
+    public boolean isUnique(Role role) {
+        return findByName(role.getName()) == null;
+    }
+
 }

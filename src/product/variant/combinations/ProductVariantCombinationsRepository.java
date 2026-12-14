@@ -28,5 +28,14 @@ public class ProductVariantCombinationsRepository {
         return repository.removeIf(combination ->  combination.getValueID() == valueID);
     }
 
+    public boolean isUnique(ProductVariantCombination combination) {
+
+        return repository.stream()
+                            .filter(c -> c.getVariantID() == combination.getVariantID() &&
+                                                                c.getAttributeID() == combination.getAttributeID())
+                            .findAny()
+                            .isEmpty();
+    }
+
 
 }

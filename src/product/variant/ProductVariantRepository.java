@@ -24,5 +24,4 @@ public class ProductVariantRepository extends BaseRepository<ProductVariant> {
                 .filter(variant -> variant.getProductId() == productID)
                 .forEach(getRepository()::remove);
     }
-
 }
