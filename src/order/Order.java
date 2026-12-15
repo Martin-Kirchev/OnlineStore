@@ -4,24 +4,24 @@ import util.entity.BaseEntity;
 
 public class Order extends BaseEntity {
 
-    int userId;
+    int userID;
     String timestamp;
-    int paymentId;
+    int paymentID;
 
-    public Order(int id, int userId, String timestamp, int paymentId) {
+    public Order(int id, int userID, String timestamp, int paymentID) {
 
-        this.setId(id);
-        this.userId = userId;
+        this.setID(id);
+        this.userID = userID;
         this.timestamp = timestamp;
-        this.paymentId = paymentId;
+        this.paymentID = paymentID;
     }
 
-    public int getUserId() {
-        return userId;
+    public int getUserID() {
+        return userID;
     }
 
-    public void setUserId(int userId) {
-        this.userId = userId;
+    public void setUserID(int userID) {
+        this.userID = userID;
     }
 
     public String getTimestamp() {
@@ -32,12 +32,17 @@ public class Order extends BaseEntity {
         this.timestamp = timestamp;
     }
 
-    public int getPaymentId() {
-        return paymentId;
+    public int getPaymentID() {
+        return paymentID;
     }
 
-    public void setPaymentId(int paymentId) {
-        this.paymentId = paymentId;
+    public void setPaymentID(int paymentID) {
+        this.paymentID = paymentID;
+    }
+
+    @Override
+    public String toString() {
+        return String.format("Order #%d%nTimestamp: %s", getID(), timestamp);
     }
 
 }

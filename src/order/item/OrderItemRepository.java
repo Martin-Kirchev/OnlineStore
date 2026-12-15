@@ -17,4 +17,21 @@ public class OrderItemRepository implements Repository<OrderItem> {
     public void remove(OrderItem item) {
         repository.remove(item);
     }
+
+    public void removeOrderID(int orderID) {
+        repository.removeIf(item -> item.getOrderID() == orderID);
+    }
+
+    public boolean isUnique(int orderID, int productVariantID) {
+        return repository.stream()
+                            .noneMatch(item -> item.getOrderID() == orderID &&
+                                                            item.getProductVariantID() == productVariantID);
+    }
+
+    public LinkedList<OrderItem> findOrderItems(int orderID) {
+        return repository.stream()
+                            .filter(item -> item.getOrderID() == orderID)
+                            .collect(java.util.stream.Collectors.toCollection(LinkedList::new));
+    }
+
 }

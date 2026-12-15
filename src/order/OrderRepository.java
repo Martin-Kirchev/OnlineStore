@@ -7,18 +7,30 @@ import java.util.stream.Collectors;
 
 public class OrderRepository extends BaseRepository<Order> {
 
-    public LinkedList<Order> findUserOrders(int userId) {
+    public LinkedList<Order> findUserOrders(int userID) {
 
         LinkedList<Order> userOrders = this.getStream()
-                                            .filter(order -> order.getUserId() == userId)
+                                            .filter(order -> order.getUserID() == userID)
                                             .collect(Collectors.toCollection(LinkedList::new));
 
         return userOrders.isEmpty() ? null : userOrders;
     }
 
-    public void removeUserId(int userId) {
+    public Order findByPaymentID(int paymentID) {
 
-        findUserOrders(userId).forEach(order -> order.setUserId(-1));
+        return this.getStream()
+                    .filter(order -> order.getPaymentID() == paymentID)
+                    .findFirst()
+                    .orElse(null);
+    }
+
+    public void removeUserID(int userID) {
+
+        LinkedList<Order> userOrders = findUserOrders(userID);
+        if (userOrders == null)
+            return;
+
+        userOrders.forEach(order -> order.setUserID(-1));
     }
 
 }
