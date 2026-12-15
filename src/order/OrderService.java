@@ -121,7 +121,7 @@ public class OrderService {
                 return Result.failed("A product variant can only appear once in an order.");
         }
 
-        return Result.successful("");
+        return Result.successful("Order items are valid.");
     }
 
     private void saveOrderItemsAndDeductStock(LinkedList<OrderItem> items) {
