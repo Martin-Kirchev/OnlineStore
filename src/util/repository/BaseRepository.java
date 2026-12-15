@@ -25,10 +25,10 @@ public abstract class BaseRepository<T extends BaseEntity> implements Repository
         return repository.stream();
     }
 
-    public T findById(int id) {
+    public T findByID(int id) {
 
         return repository.stream()
-                .filter(instance -> instance.getId() == id)
+                .filter(instance -> instance.getID() == id)
                 .findFirst()
                 .orElse(null);
     }
