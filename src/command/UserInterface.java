@@ -1,7 +1,6 @@
 package command;
 
 import user.User;
-import util.entity.BaseEntity;
 
 import java.util.LinkedList;
 import java.util.Scanner;

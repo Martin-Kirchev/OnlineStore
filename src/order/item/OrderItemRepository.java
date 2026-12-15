@@ -3,6 +3,7 @@ package order.item;
 import util.repository.Repository;
 
 import java.util.LinkedList;
+import java.util.stream.Collectors;
 
 public class OrderItemRepository implements Repository<OrderItem> {
 
@@ -31,7 +32,7 @@ public class OrderItemRepository implements Repository<OrderItem> {
     public LinkedList<OrderItem> findOrderItems(int orderID) {
         return repository.stream()
                             .filter(item -> item.getOrderID() == orderID)
-                            .collect(java.util.stream.Collectors.toCollection(LinkedList::new));
+                            .collect(Collectors.toCollection(LinkedList::new));
     }
 
 }

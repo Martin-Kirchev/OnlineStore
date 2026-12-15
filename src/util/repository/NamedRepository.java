@@ -1,6 +1,5 @@
 package util.repository;
 
-import category.Category;
 import util.entity.NamedEntity;
 
 public abstract class NamedRepository<T extends NamedEntity> extends BaseRepository<T> {
