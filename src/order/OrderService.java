@@ -89,7 +89,7 @@ public class OrderService {
 
         StringBuilder view = new StringBuilder(order.toString());
         
-        view.append(String.format("User: %s %s\n", user.getFirstName(), user.getLastName()));
+        view.append(String.format("User: %s\n", user));
         view.append(String.format("Payment: %s\n Items:\n", payment));
 
         for (OrderItem item : orderItemRepository.findOrderItems(orderID)) {

@@ -85,9 +85,7 @@ public class User extends BaseEntity {
 
     @Override
     public String toString() {
-
-        return String.format("User #%d: %s %s%nEmail: %s%nAddress: %s",
-                getID(), firstName, lastName, email, address);
+        return String.format("User #%d: %s %s", getID(), firstName, lastName);
     }
 
 }
