@@ -6,13 +6,10 @@ import util.list.RegexList;
 public class ProductVariantAttributeValidator extends BaseValidator<ProductVariantAttribute> {
 
     @Override
-    public void validate(ProductVariantAttribute attribute) {
+    public boolean validate(ProductVariantAttribute attribute) {
 
-        isNotNull("Variant attribute", attribute);
-
-        validateField("Variant attribute id", attribute.getId());
-
-        validateField("Variant attribute name", attribute.getName(), RegexList.baseName);
+        return isNotNull(attribute) &&
+                validateField(attribute.getName(), RegexList.baseName);
     }
 
 }

@@ -11,4 +11,13 @@ public class UserRepository extends BaseRepository<User> {
                     .orElse(null);
     }
 
+    public void removeRoleID(int roleID) {
+        this.getStream().forEach(user -> user.removeRole(roleID));
+    }
+
+    @Override
+    public boolean isUnique(User user) {
+        return findByEmail(user.getEmail()) == null;
+    }
+
 }

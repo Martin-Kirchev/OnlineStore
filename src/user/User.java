@@ -14,9 +14,9 @@ public class User extends BaseEntity {
     private String password;
     private final Set<Integer> roleIDs;
 
-    public User(int id, String firstName, String lastName, String address, String email, String password) {
+    public User(int ID, String firstName, String lastName, String address, String email, String password) {
 
-        this.setId(id);
+        this.setID(ID);
         this.firstName = firstName;
         this.lastName = lastName;
         this.address = address;
@@ -66,11 +66,13 @@ public class User extends BaseEntity {
     }
 
     public boolean addRole(int roleID) {
+
         return roleIDs.add(roleID);
     }
 
     public boolean removeRole(int roleID) {
-        return roleIDs.removeIf(id -> id == roleID);
+
+        return roleIDs.remove(roleID);
     }
 
     public boolean haveRole(int roleID) {
@@ -80,4 +82,10 @@ public class User extends BaseEntity {
     public Set<Integer> getRoleIDs() {
         return roleIDs;
     }
+
+    @Override
+    public String toString() {
+        return String.format("User #%d: %s %s", getID(), firstName, lastName);
+    }
+
 }

@@ -9,13 +9,18 @@ public class ProductVariantRepository extends BaseRepository<ProductVariant> {
 
     public ProductVariantRepository() {}
 
-    public LinkedList<ProductVariant> findVariants(int productId) {
+    public LinkedList<ProductVariant> findVariants(int productID) {
 
         LinkedList<ProductVariant> productVariants = this.getStream()
-                                                            .filter(variant -> variant.getProductId() == productId)
+                                                            .filter(variant -> variant.getProductID() == productID)
                                                             .collect(Collectors.toCollection(LinkedList::new));
 
         return productVariants.isEmpty() ? null : productVariants;
     }
 
+    public void removeProductID(int productID) {
+
+        this.getRepository()
+                .removeIf(variant -> variant.getProductID() == productID);
+    }
 }

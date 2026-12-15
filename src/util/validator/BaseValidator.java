@@ -4,39 +4,58 @@ import util.entity.BaseEntity;
 
 public abstract class BaseValidator<T extends BaseEntity> implements Validator<T> {
 
-    public abstract void validate(T instance);
+    public abstract boolean validate(T instance);
 
-
-    public void isNotNull(String className, T instance) {
-
-        if(instance == null)
-            throw new NullPointerException(String.format("%s is NULL!", className));
+    public boolean isNotNull(T instance) {
+        return instance != null;
     }
 
-    public void isNotNull(String fieldName, String field) {
-
-        if(field == null)
-            throw new NullPointerException(String.format("%s is NULL!", fieldName));
+    public boolean isNotNull(String field) {
+        return field != null;
     }
 
-    public void validateField(String fieldName, String fieldValue, String regex) {
-
-        isNotNull(fieldName, fieldValue);
-
-        if(!fieldValue.matches(regex))
-            throw new IllegalArgumentException(String.format("%s isn't valid! Value: %s", fieldName, fieldValue));
+    public boolean validateField(String fieldValue, String regex) {
+        return isNotNull(fieldValue) && fieldValue.matches(regex);
     }
 
-    public void validateField(String fieldName, int fieldValue) {
-
-        if(fieldValue <= 0)
-            throw new IllegalArgumentException(String.format("%s isn't valid! Value: %d", fieldName, fieldValue));
+    public boolean validateField(int fieldValue) {
+        return fieldValue > 0;
     }
 
-    public void validateField(String fieldName, double fieldValue) {
+    public boolean validateField(double fieldValue) {
+        return fieldValue > 0;
+    }
 
-        if(fieldValue <= 0)
-            throw new IllegalArgumentException(String.format("%s isn't valid! Value: %.2f", fieldName, fieldValue));
+    public boolean validateInteger(String fieldValue) {
+
+        if (! isNotNull(fieldValue))
+            return false;
+
+        try {
+
+            Integer.parseInt(fieldValue);
+            return true;
+
+        } catch (NumberFormatException exception) {
+
+            return false;
+        }
+    }
+
+    public boolean validateDouble(String fieldValue) {
+
+        if (! isNotNull(fieldValue))
+            return false;
+
+        try {
+
+            Double.parseDouble(fieldValue);
+            return true;
+
+        } catch (NumberFormatException exception) {
+
+            return false;
+        }
     }
 
 }

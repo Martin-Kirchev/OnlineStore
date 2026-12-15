@@ -8,16 +8,21 @@ public class Product extends NamedEntity {
 
     public Product(int id, String name, String description) {
 
-        this.setId(id);
+        this.setID(id);
         this.setName(name);
         this.description = description;
     }
 
     public String getDescription() {
-        return description;
+        return this.description;
     }
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    @Override
+    public String toString() {
+        return String.format("Product #%d: %s%n%s", this.getID(), this.getName(), this.description);
     }
 }

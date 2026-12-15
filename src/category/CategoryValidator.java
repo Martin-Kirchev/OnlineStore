@@ -6,12 +6,9 @@ import util.list.RegexList;
 public class CategoryValidator extends BaseValidator<Category> {
 
     @Override
-    public void validate(Category category) {
+    public boolean validate(Category category) {
 
-        isNotNull("Category", category);
-
-        validateField("Category id", category.getId());
-
-        validateField("Category name", category.getName(), RegexList.baseName);
+        return isNotNull(category) &&
+                validateField(category.getName(), RegexList.baseName);
     }
 }

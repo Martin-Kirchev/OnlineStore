@@ -1,6 +1,8 @@
 package command;
 
+import util.result.Result;
+
 public interface Command {
 
-    void execute();
+    Result execute();
 }

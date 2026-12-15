@@ -6,7 +6,7 @@ public class ProductVariantAttribute extends NamedEntity {
 
     public ProductVariantAttribute(int id, String name) {
 
-        this.setId(id);
+        this.setID(id);
         this.setName(name);
     }
 

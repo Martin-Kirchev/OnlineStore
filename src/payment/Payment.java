@@ -8,9 +8,9 @@ public class Payment extends NamedEntity {
     String status;
     Double price;
 
-    public Payment(int id, String type, String status, Double price) {
+    public Payment(int ID, String type, String status, Double price) {
 
-        this.setId(id);
+        this.setID(ID);
         this.type = type;
         this.status = status;
         this.price = price;
@@ -38,6 +38,11 @@ public class Payment extends NamedEntity {
 
     public void setPrice(Double price) {
         this.price = price;
+    }
+
+    @Override
+    public String toString() {
+        return String.format("%s, %s, %s", type, status, price);
     }
 
 }

@@ -2,7 +2,7 @@ package util.repository;
 
 import util.entity.NamedEntity;
 
-public class NamedRepository<T extends NamedEntity> extends BaseRepository<T> {
+public abstract class NamedRepository<T extends NamedEntity> extends BaseRepository<T> {
 
     public T findByName(String name) {
 
@@ -11,5 +11,4 @@ public class NamedRepository<T extends NamedEntity> extends BaseRepository<T> {
                     .findFirst()
                     .orElse(null);
     }
-
 }
