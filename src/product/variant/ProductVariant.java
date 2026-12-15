@@ -4,22 +4,22 @@ import util.entity.BaseEntity;
 
 public class ProductVariant extends BaseEntity {
 
-    private int productId;
+    private int productID;
     private int quantity;
 
-    public ProductVariant(int id, int productId, int quantity) {
+    public ProductVariant(int id, int productID, int quantity) {
 
-        this.setId(id);
-        this.productId = productId;
+        this.setID(id);
+        this.productID = productID;
         this.quantity = quantity;
     }
 
-    public int getProductId() {
-        return productId;
+    public int getProductID() {
+        return productID;
     }
 
-    public void setProductId(int productId) {
-        this.productId = productId;
+    public void setProductID(int productID) {
+        this.productID = productID;
     }
 
     public int getQuantity() {
@@ -28,6 +28,11 @@ public class ProductVariant extends BaseEntity {
 
     public void setQuantity(int quantity) {
         this.quantity = quantity;
+    }
+
+    @Override
+    public String toString() {
+        return String.format("Variant #%d, quantity %d", getID(), quantity);
     }
 
 }

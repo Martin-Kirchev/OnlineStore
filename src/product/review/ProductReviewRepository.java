@@ -7,36 +7,36 @@ import java.util.stream.Collectors;
 
 public class ProductReviewRepository extends BaseRepository<ProductReview> {
 
-    public LinkedList<ProductReview> findUserReviews(int userId) {
+    public LinkedList<ProductReview> findUserReviews(int userID) {
 
         LinkedList<ProductReview> userReviews = this.getStream()
-                                                    .filter(review -> review.getUserId() == userId)
+                                                    .filter(review -> review.getUserID() == userID)
                                                     .collect(Collectors.toCollection(LinkedList::new));
 
         return userReviews.isEmpty() ? null : userReviews;
     }
 
-    public LinkedList<ProductReview> findProductReviews(int productId) {
+    public LinkedList<ProductReview> findProductReviews(int productID) {
 
         LinkedList<ProductReview> productReviews = this.getStream()
-                                                        .filter(review -> review.getProductId() == productId)
+                                                        .filter(review -> review.getProductID() == productID)
                                                         .collect(Collectors.toCollection(LinkedList::new));
 
         return productReviews.isEmpty() ? null : productReviews;
     }
 
-    public void removeUserId(int userId) {
+    public void removeUserID(int userID) {
 
-        LinkedList<ProductReview> userReviews =  findUserReviews(userId);
+        LinkedList<ProductReview> userReviews =  findUserReviews(userID);
 
         for(ProductReview review : userReviews)
-            review.setUserId(-1);
+            review.setUserID(-1);
     }
 
-    public void removeProductID(int productId) {
+    public void removeProductID(int productID) {
 
         this.getStream()
-                .filter(price -> price.getProductId() == productId)
+                .filter(price -> price.getProductID() == productID)
                 .forEach(getRepository()::remove);
     }
 
@@ -44,8 +44,8 @@ public class ProductReviewRepository extends BaseRepository<ProductReview> {
     public boolean isUnique(ProductReview review) {
 
         return this.getStream()
-                    .filter(r -> r.getUserId() == review.getUserId() &&
-                                                    r.getProductId() == review.getProductId())
+                    .filter(r -> r.getUserID() == review.getUserID() &&
+                                                    r.getProductID() == review.getProductID())
                     .findAny()
                     .isEmpty();
     }

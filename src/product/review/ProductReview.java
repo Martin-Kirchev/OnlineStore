@@ -4,39 +4,40 @@ import util.entity.BaseEntity;
 
 public class ProductReview extends BaseEntity {
 
-    int userId;
-    int productId;
+    int userID;
+    int productID;
     int rating;
     String description;
     String timestamp;
 
-    public ProductReview(int userId, int productId, int rating, String description, String timestamp) {
+    public ProductReview(int ID, int userID, int productID, int rating, String description, String timestamp) {
 
-        this.userId = userId;
-        this.productId = productId;
+        this.setID(ID);
+        this.userID = userID;
+        this.productID = productID;
         this.rating = rating;
         this.description = description;
         this.timestamp = timestamp;
     }
 
-    public int getUserId() {
-        return userId;
+    public int getUserID() {
+        return this.userID;
     }
 
-    public void setUserId(int userId) {
-        this.userId = userId;
+    public void setUserID(int userID) {
+        this.userID = userID;
     }
 
-    public int getProductId() {
-        return productId;
+    public int getProductID() {
+        return this.productID;
     }
 
-    public void setProductId(int productId) {
-        this.productId = productId;
+    public void setProductID(int productID) {
+        this.productID = productID;
     }
 
     public int getRating() {
-        return rating;
+        return this.rating;
     }
 
     public void setRating(int rating) {
@@ -44,7 +45,7 @@ public class ProductReview extends BaseEntity {
     }
 
     public String getDescription() {
-        return description;
+        return this.description;
     }
 
     public void setDescription(String description) {
@@ -52,7 +53,7 @@ public class ProductReview extends BaseEntity {
     }
 
     public String getTimestamp() {
-        return timestamp;
+        return this.timestamp;
     }
 
     public void setTimestamp(String timestamp) {

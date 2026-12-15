@@ -3,6 +3,7 @@ package product.variant.combination;
 import util.repository.Repository;
 
 import java.util.LinkedList;
+import java.util.stream.Collectors;
 
 public class ProductVariantCombinationRepository implements Repository<ProductVariantCombination> {
 
@@ -28,14 +29,13 @@ public class ProductVariantCombinationRepository implements Repository<ProductVa
         repository.removeIf(combination ->  combination.getValueID() == valueID);
     }
 
-    public boolean isUnique(ProductVariantCombination combination) {
+    public LinkedList<ProductVariantCombination> findVariantCombinations(int variantID) {
 
-        return repository.stream()
-                            .filter(c -> c.getVariantID() == combination.getVariantID() &&
-                                                                c.getAttributeID() == combination.getAttributeID())
-                            .findAny()
-                            .isEmpty();
+        LinkedList<ProductVariantCombination> combinations = repository.stream()
+                                                                        .filter(combination -> combination.getVariantID() == variantID)
+                                                                        .collect(Collectors.toCollection(LinkedList::new));
+
+        return combinations.isEmpty() ? null : combinations;
     }
-
 
 }
