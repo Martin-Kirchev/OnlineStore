@@ -8,20 +8,20 @@ import java.util.stream.Collectors;
 
 public class CategoryRepository extends NamedRepository<Category> {
 
-    public Set<Integer> findInnerCategories(int categoryId) {
+    public Set<Integer> findInnerCategories(int categoryID) {
 
-        return getStream()
-                .filter(category -> category.getId() == categoryId)
-                .map(Category::getInnerCategoryIDs)
-                .findFirst()
-                .orElse(null);
+        return this.getStream()
+                    .filter(category -> category.getID() == categoryID)
+                    .map(Category::getInnerCategoryIDs)
+                    .findFirst()
+                    .orElse(null);
     }
 
     public LinkedList<Category> findProductCategories(int productID) {
 
         LinkedList<Category> categories = this.getStream()
-                .filter(category -> category.haveProduct(productID))
-                .collect(Collectors.toCollection(LinkedList::new));
+                                                .filter(category -> category.haveProduct(productID))
+                                                .collect(Collectors.toCollection(LinkedList::new));
 
         return categories.isEmpty() ? null : categories;
     }
@@ -29,7 +29,14 @@ public class CategoryRepository extends NamedRepository<Category> {
 
     public void removeProductID(int productID) {
 
-        findProductCategories(productID).forEach(category -> category.removeProduct(productID));
+        this.findProductCategories(productID)
+                .forEach(category -> category.removeProduct(productID));
+    }
+
+    public void removeInnerCategoryID(int categoryID) {
+
+        this.getRepository()
+                .forEach(category -> category.removeInnerCategory(categoryID));
     }
 
     @Override

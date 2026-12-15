@@ -3,6 +3,7 @@ package category;
 import util.entity.NamedEntity;
 
 import java.util.HashSet;
+import java.util.Collections;
 import java.util.Set;
 
 public class Category extends NamedEntity {
@@ -12,7 +13,7 @@ public class Category extends NamedEntity {
 
     public Category(int id, String name) {
 
-        this.setId(id);
+        this.setID(id);
         this.setName(name);
         this.innerCategoryIDs = new HashSet<>();
         this.productIDs = new HashSet<>();
@@ -48,6 +49,11 @@ public class Category extends NamedEntity {
 
     public boolean haveProduct(int productID) {
         return productIDs.contains(productID);
+    }
+
+    @Override
+    public String toString() {
+        return String.format("Category #%d: %s", getID(), getName());
     }
 
 }
