@@ -1,23 +1,22 @@
 package command.list;
 
-import command.BaseCommand;
-import command.StoreService;
+import command.Command;
 import user.User;
+import user.UserService;
 import util.result.Result;
 
-public class CreateUserCommand extends BaseCommand {
+public class CreateUserCommand implements Command {
 
+    UserService receiver;
     User user;
 
-    public CreateUserCommand(StoreService receiver, User user) {
-        super(receiver);
-
+    public CreateUserCommand(UserService receiver, User user) {
+        this.receiver = receiver;
         this.user = user;
     }
 
     @Override
     public Result execute() {
-        return this.getReceiver().createUser(user);
+        return receiver.createUser(user);
     }
-
 }
