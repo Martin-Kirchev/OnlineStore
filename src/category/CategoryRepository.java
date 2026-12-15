@@ -8,15 +8,6 @@ import java.util.stream.Collectors;
 
 public class CategoryRepository extends NamedRepository<Category> {
 
-    public Set<Integer> findInnerCategories(int categoryID) {
-
-        return this.getStream()
-                    .filter(category -> category.getID() == categoryID)
-                    .map(Category::getInnerCategoryIDs)
-                    .findFirst()
-                    .orElse(null);
-    }
-
     public LinkedList<Category> findProductCategories(int productID) {
 
         LinkedList<Category> categories = this.getStream()

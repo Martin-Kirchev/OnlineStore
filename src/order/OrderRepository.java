@@ -16,14 +16,6 @@ public class OrderRepository extends BaseRepository<Order> {
         return userOrders.isEmpty() ? null : userOrders;
     }
 
-    public Order findByPaymentID(int paymentID) {
-
-        return this.getStream()
-                    .filter(order -> order.getPaymentID() == paymentID)
-                    .findFirst()
-                    .orElse(null);
-    }
-
     public void removeUserID(int userID) {
 
         LinkedList<Order> userOrders = findUserOrders(userID);

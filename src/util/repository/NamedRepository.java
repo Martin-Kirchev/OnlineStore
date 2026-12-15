@@ -11,8 +11,4 @@ public abstract class NamedRepository<T extends NamedEntity> extends BaseReposit
                     .findFirst()
                     .orElse(null);
     }
-
-    public boolean isNameUnique(String name) {
-        return findByName(name) == null;
-    }
 }
