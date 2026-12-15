@@ -14,8 +14,9 @@ public class User extends BaseEntity {
     private String password;
     private final Set<Integer> roleIDs;
 
-    public User(String firstName, String lastName, String address, String email, String password) {
+    public User(int ID, String firstName, String lastName, String address, String email, String password) {
 
+        this.setID(ID);
         this.firstName = firstName;
         this.lastName = lastName;
         this.address = address;
@@ -85,8 +86,8 @@ public class User extends BaseEntity {
     @Override
     public String toString() {
 
-        return String.format("User id=%d, firstName=%s, lastName=%s, address=%s, email=%s, password=%s \n",
-                                getId(), firstName, lastName, address, email, password);
+        return String.format("User #%d: %s %s%nEmail: %s%nAddress: %s",
+                getID(), firstName, lastName, email, address);
     }
 
 }

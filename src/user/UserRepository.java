@@ -12,7 +12,6 @@ public class UserRepository extends BaseRepository<User> {
     }
 
     public void removeRoleID(int roleID) {
-
         this.getStream().forEach(user -> user.removeRole(roleID));
     }
 
