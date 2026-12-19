@@ -24,48 +24,46 @@ public abstract class BaseService<T extends BaseEntity, C, U> implements Service
         if (input == null || input.getData() == null)
             return Result.failed("Create input is required.");
 
-        T entity = createEntity(input.getData());
-        if (entity == null)
-            return Result.failed("Could not create entity from input.");
+        T instance = createInstance(input.getData());
+        if (instance == null)
+            return Result.failed("Could not create instance from input.");
 
         Result result;
 
-        result = validateAndCheckUnique(entity);
+        result = validateAndCheckUnique(instance);
         if (result.getState() == ResultState.FAILED)
             return result;
 
-        result = validateRelatedReferences(entity, input.getData());
+        result = validateRelatedReferences(instance, input.getData());
         if (result.getState() == ResultState.FAILED)
             return result;
 
-        repository.add(entity);
+        repository.add(instance);
 
-        result = addRelatedInformation(entity, input.getData());
+        result = addRelatedInformation(instance, input.getData());
         if (result.getState() == ResultState.FAILED) {
 
-            repository.remove(entity);
+            repository.remove(instance);
             return result;
         }
 
-        return Result.successful("Entity created successfully.");
+        return Result.successful("Instance created successfully.");
     }
 
     @Override
     public Result delete(int id) {
 
-        T entity = repository.findByID(id);
-        if (entity == null)
-            return Result.failed("Entity was not found.");
+        T instance = repository.findByID(id);
+        if (instance == null)
+            return Result.failed("Instance was not found.");
 
-        Result result;
-
-        result = deleteRelatedInformation(entity);
+        Result result = deleteRelatedInformation(instance);
         if (result.getState() == ResultState.FAILED)
             return result;
 
-        repository.remove(entity);
+        repository.remove(instance);
 
-        return Result.successful("Entity deleted successfully.");
+        return Result.successful("Instance deleted successfully.");
     }
 
     @Override
@@ -74,33 +72,33 @@ public abstract class BaseService<T extends BaseEntity, C, U> implements Service
         if (input == null || input.getChanges() == null)
             return Result.failed("Update input is required.");
 
-        T entity = repository.findByID(input.getID());
-        if (entity == null)
-            return Result.failed("Entity was not found.");
+        T instance = repository.findByID(input.getID());
+        if (instance == null)
+            return Result.failed("Instance was not found.");
 
-        return updateEntity(entity, input.getChanges());
+        return updateInstance(instance, input.getChanges());
     }
 
-    protected Result validateAndCheckUnique(T entity) {
+    protected Result validateAndCheckUnique(T instance) {
 
-        if (!validator.validate(entity))
+        if (!validator.validate(instance))
             return Result.failed("Invalid data.");
 
-        if (!repository.isUnique(entity))
-            return Result.failed("Entity already exists.");
+        if (!repository.isUnique(instance))
+            return Result.failed("Instance already exists.");
 
-        return Result.successful("Entity is valid and unique");
+        return Result.successful("Instance is valid and unique");
     }
 
-    protected abstract T createEntity(C data);
+    protected abstract T createInstance(C data);
 
-    protected abstract Result validateRelatedReferences(T entity, C data);
+    protected abstract Result validateRelatedReferences(T instance, C data);
 
-    protected abstract Result addRelatedInformation(T entity, C data);
+    protected abstract Result addRelatedInformation(T instance, C data);
 
-    protected abstract Result deleteRelatedInformation(T entity);
+    protected abstract Result deleteRelatedInformation(T instance);
 
-    protected abstract Result updateEntity(T entity, U changes);
+    protected abstract Result updateInstance(T instance, U changes);
 
     protected T findByID(int id) {
         return repository.findByID(id);
