@@ -3,8 +3,7 @@ package order;
 import order.item.OrderItem;
 import order.item.OrderItemRepository;
 import payment.Payment;
-import payment.PaymentRepository;
-import payment.PaymentValidator;
+import payment.PaymentService;
 import product.variant.ProductVariant;
 import product.variant.ProductVariantRepository;
 import user.User;
@@ -23,19 +22,17 @@ public class OrderService {
     private final OrderItemRepository orderItemRepository;
     private final ProductVariantRepository variantRepository;
     private final UserRepository userRepository;
-    private final PaymentRepository paymentRepository;
-    private final PaymentValidator paymentValidator;
+    private final PaymentService paymentService;
     private final OrderValidator orderValidator;
 
-    public OrderService(OrderRepository orderRepository, OrderItemRepository orderItemRepository, ProductVariantRepository variantRepository, UserRepository userRepository, PaymentRepository paymentRepository, OrderValidator orderValidator, PaymentValidator paymentValidator) {
+    public OrderService(OrderRepository orderRepository, OrderItemRepository orderItemRepository, ProductVariantRepository variantRepository, UserRepository userRepository, PaymentService paymentService, OrderValidator orderValidator) {
 
         this.orderRepository = orderRepository;
         this.orderItemRepository = orderItemRepository;
         this.variantRepository = variantRepository;
         this.userRepository = userRepository;
-        this.paymentRepository = paymentRepository;
+        this.paymentService = paymentService;
         this.orderValidator = orderValidator;
-        this.paymentValidator = paymentValidator;
     }
 
 
@@ -47,9 +44,6 @@ public class OrderService {
         if (items == null)
             return Result.failed("Order items are required.");
 
-        if (!paymentValidator.validate(payment) || paymentRepository.findByID(payment.getID()) != null)
-            return Result.failed("Invalid or duplicate payment data.");
-
         if (userRepository.findByID(order.getUserID()) == null)
             return Result.failed("Order user was not found.");
 
@@ -57,8 +51,11 @@ public class OrderService {
         if (itemValidation.getState() == ResultState.FAILED)
             return itemValidation;
 
+        Result paymentResult = paymentService.createPayment(payment);
+        if (paymentResult.getState() == ResultState.FAILED)
+            return paymentResult;
+
         order.setPaymentID(payment.getID());
-        paymentRepository.add(payment);
         orderRepository.add(order);
         saveOrderItemsAndDeductStock(items);
 
@@ -73,7 +70,7 @@ public class OrderService {
 
         orderItemRepository.removeOrderID(orderID);
         orderRepository.remove(order);
-        paymentRepository.remove(paymentRepository.findByID(order.getPaymentID()));
+        paymentService.deletePayment(order.getPaymentID());
 
         return Result.successful("Order deleted successfully.");
     }
@@ -85,7 +82,7 @@ public class OrderService {
             return Result.failed("Order was not found.");
 
         User user = userRepository.findByID(order.getUserID());
-        Payment payment = paymentRepository.findByID(order.getPaymentID());
+        Payment payment = paymentService.findPaymentByID(order.getPaymentID());
 
         StringBuilder view = new StringBuilder(order.toString());
         
