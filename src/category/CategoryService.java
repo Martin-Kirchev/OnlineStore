@@ -1,68 +1,26 @@
 package category;
 
-import product.ProductRepository;
+import product.ProductService;
+import util.input.update.UpdateFieldData;
 import util.list.RegexList;
 import util.result.Result;
+import util.service.BaseService;
 
 
-public class CategoryService {
+public class CategoryService extends BaseService<Category, Category, UpdateFieldData> {
 
     private final CategoryRepository categoryRepository;
-    private final ProductRepository productRepository;
     private final CategoryValidator categoryValidator;
+    private final ProductService productService;
 
-    public CategoryService(CategoryRepository categoryRepository, ProductRepository productRepository, CategoryValidator categoryValidator) {
+
+    public CategoryService(CategoryRepository categoryRepository, CategoryValidator categoryValidator, ProductService productService) {
+
+        super(categoryRepository, categoryValidator);
 
         this.categoryRepository = categoryRepository;
-        this.productRepository = productRepository;
         this.categoryValidator = categoryValidator;
-    }
-
-    public Result createCategory(Category category) {
-
-        if (! categoryValidator.validate(category))
-            return Result.failed("Invalid category data.");
-
-        if (! categoryRepository.isUnique(category))
-            return Result.failed("A category with this name already exists.");
-
-        categoryRepository.add(category);
-        return Result.successful("Category created successfully.");
-    }
-
-    public Result deleteCategory(int categoryID) {
-
-        Category category = categoryRepository.findByID(categoryID);
-        if (category == null)
-            return Result.failed("Category doesn't exist.");
-
-        categoryRepository.removeInnerCategoryID(categoryID);
-        categoryRepository.remove(category);
-
-        return Result.successful("Category deleted successfully.");
-    }
-
-    public Result viewCategory(int categoryID) {
-
-        Category category = categoryRepository.findByID(categoryID);
-        if (category == null)
-            return Result.failed("Category was not found.");
-
-        return Result.successful("Category details loaded.", category.toString());
-    }
-
-    public Result updateCategory(int categoryID, String field, String value) {
-
-        Category category = categoryRepository.findByID(categoryID);
-        if (category == null)
-            return Result.failed("Category was not found.");
-
-        return switch (field) {
-
-            case "name" -> updateCategoryName(category, value);
-
-            default -> Result.failed("Unknown category field.");
-        };
+        this.productService = productService;
     }
 
     public Result addInnerCategory(int categoryID, int innerCategoryID) {
@@ -90,10 +48,46 @@ public class CategoryService {
         if (category == null)
             return Result.failed("Category was not found.");
 
-        if (!category.removeInnerCategory(innerCategoryID))
+        if (! category.removeInnerCategory(innerCategoryID))
             return Result.failed("Inner category link was not found.");
 
         return Result.successful("Inner category removed successfully.");
+    }
+
+    public Result addProduct(int categoryID, int productID) {
+
+        Category category = categoryRepository.findByID(categoryID);
+        if (category == null)
+            return Result.failed("Category was not found.");
+
+        if (productService.findProductByID(productID) == null)
+            return Result.failed("Product was not found.");
+
+        if (! category.addProduct(productID))
+            return Result.failed("Product is already linked to this category.");
+
+        return Result.successful("Product added to category successfully.");
+    }
+
+    public Result removeProduct(int categoryID, int productID) {
+
+        Category category = categoryRepository.findByID(categoryID);
+        if (category == null)
+            return Result.failed("Category was not found.");
+
+        if (! category.removeProduct(productID))
+            return Result.failed("Product is not linked to this category.");
+
+        return Result.successful("Product removed from category successfully.");
+    }
+
+    public Result viewCategory(int categoryID) {
+
+        Category category = categoryRepository.findByID(categoryID);
+        if (category == null)
+            return Result.failed("Category was not found.");
+
+        return Result.successful("Category details loaded.", category.toString());
     }
 
     public Result viewInnerCategories(int categoryID) {
@@ -110,33 +104,6 @@ public class CategoryService {
         return Result.successful("Inner categories loaded.", view.toString());
     }
 
-    public Result addProduct(int categoryID, int productID) {
-
-        Category category = categoryRepository.findByID(categoryID);
-        if (category == null)
-            return Result.failed("Category was not found.");
-
-        if (productRepository.findByID(productID) == null)
-            return Result.failed("Product was not found.");
-
-        if (!category.addProduct(productID))
-            return Result.failed("Product is already linked to this category.");
-
-        return Result.successful("Product added to category successfully.");
-    }
-
-    public Result removeProduct(int categoryID, int productID) {
-
-        Category category = categoryRepository.findByID(categoryID);
-        if (category == null)
-            return Result.failed("Category was not found.");
-
-        if (!category.removeProduct(productID))
-            return Result.failed("Product is not linked to this category.");
-
-        return Result.successful("Product removed from category successfully.");
-    }
-
     public Result viewProducts(int categoryID) {
 
         Category category = categoryRepository.findByID(categoryID);
@@ -145,11 +112,48 @@ public class CategoryService {
 
         StringBuilder view = new StringBuilder();
         for (int productID : category.getProductIDs())
-            view.append(String.format("%s\n", productRepository.findByID(productID)));
+            view.append(String.format("%s\n", productService.findProductByID(productID)));
 
         return Result.successful("Category products loaded.", view.toString());
     }
 
+    @Override
+    protected Category createInstance(Category data) {
+        return data;
+    }
+
+    @Override
+    protected Result validateRelatedReferences(Category category, Category data) {
+        return Result.successful("Category references are valid.");
+    }
+
+    @Override
+    protected Result addRelatedInformation(Category category, Category data) {
+        return Result.successful("Category has no related information to add.");
+    }
+
+    @Override
+    protected Result deleteRelatedInformation(Category category) {
+
+        categoryRepository.removeInnerCategoryID(category.getID());
+
+        return Result.successful("Category links removed.");
+    }
+
+    @Override
+    protected Result updateInstance(Category category, UpdateFieldData changes) {
+
+        return switch (changes.getField()) {
+
+            case "name" -> updateCategoryName(category, changes.getValue());
+
+            default -> Result.failed("Unknown category field.");
+        };
+    }
+
+    public void removeProductLinks(int productID) {
+        categoryRepository.removeProductID(productID);
+    }
 
     private Result updateCategoryName(Category category, String value) {
 

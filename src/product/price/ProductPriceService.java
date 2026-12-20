@@ -1,66 +1,29 @@
 package product.price;
 
-import product.ProductRepository;
-
+import product.ProductService;
+import util.input.update.UpdateFieldData;
 import util.result.Result;
+import util.service.BaseService;
 import java.util.LinkedList;
 
-public class ProductPriceService {
+public class ProductPriceService extends BaseService<ProductPrice, ProductPrice, UpdateFieldData> {
 
-    private final ProductRepository productRepository;
     private final ProductPriceRepository priceRepository;
     private final ProductPriceValidator priceValidator;
+    private final ProductService productService;
 
-    public ProductPriceService(ProductRepository productRepository, ProductPriceRepository priceRepository, ProductPriceValidator priceValidator) {
-        this.productRepository = productRepository;
+    public ProductPriceService(ProductPriceRepository priceRepository, ProductPriceValidator priceValidator, ProductService productService) {
+
+        super(priceRepository, priceValidator);
+
         this.priceRepository = priceRepository;
         this.priceValidator = priceValidator;
-    }
-
-    public Result createProductPrice(ProductPrice price) {
-
-        if (! priceValidator.validate(price))
-            return Result.failed("Invalid product price data.");
-
-        if (productRepository.findByID(price.getProductID()) == null)
-            return Result.failed("Product was not found.");
-
-        priceRepository.add(price);
-        return Result.successful("Product price created successfully.");
-    }
-
-    public Result deleteProductPrice(int priceID) {
-
-        ProductPrice price = priceRepository.findByID(priceID);
-        if (price == null)
-            return Result.failed("Product price doesn't exist.");
-
-        if (!priceRepository.hasOtherPrice(price.getProductID(), priceID))
-            return Result.failed("Cannot delete the product's only price.");
-
-        priceRepository.remove(price);
-        return Result.successful("Product price deleted successfully.");
-    }
-
-    public Result updateProductPrice(int priceID, String field, String value) {
-
-        ProductPrice price = priceRepository.findByID(priceID);
-        if (price == null)
-            return Result.failed("Product price was not found.");
-
-        return switch (field) {
-
-            case "price" -> updateProductPriceAmount(price, value);
-
-            default -> Result.failed("Unknown product price field.");
-        };
+        this.productService = productService;
     }
 
     public Result viewProductPrices(int productID) {
 
-        Product product = productRepository.findByID(productID);
-
-        if (product == null)
+        if (productService.findProductByID(productID) == null)
             return Result.failed("Product was not found.");
 
         LinkedList<ProductPrice> prices = priceRepository.findProductPrices(productID);
@@ -68,6 +31,53 @@ public class ProductPriceService {
             return Result.successful("No product prices found.", "No price history for this product.");
 
         return Result.successful("Product price history loaded.", formatProductPrices(prices));
+    }
+
+    @Override
+    protected ProductPrice createInstance(ProductPrice data) {
+        return data;
+    }
+
+    @Override
+    protected Result validateRelatedReferences(ProductPrice price, ProductPrice data) {
+
+        if (productService.findProductByID(price.getProductID()) == null)
+            return Result.failed("Product was not found.");
+
+        return Result.successful("Product price references are valid.");
+    }
+
+    @Override
+    protected Result addRelatedInformation(ProductPrice price, ProductPrice data) {
+        return Result.successful("Product price created successfully.");
+    }
+
+    @Override
+    protected Result deleteRelatedInformation(ProductPrice price) {
+
+        if (! priceRepository.hasOtherPrice(price.getProductID(), price.getID()))
+            return Result.failed("Cannot delete the product's only price.");
+
+        return Result.successful("Product price can be deleted.");
+    }
+
+    @Override
+    protected Result updateInstance(ProductPrice price, UpdateFieldData changes) {
+
+        return switch (changes.getField()) {
+
+            case "price" -> updateProductPriceAmount(price, changes.getValue());
+
+            default -> Result.failed("Unknown product price field.");
+        };
+    }
+
+    public void removeProductPrices(int productID) {
+        priceRepository.removeProductID(productID);
+    }
+
+    public ProductPrice findCurrentPrice(int productID) {
+        return priceRepository.findCurrentPrice(productID);
     }
 
     private String formatProductPrices(LinkedList<ProductPrice> prices) {

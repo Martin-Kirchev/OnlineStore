@@ -1,83 +1,115 @@
 package product.variant;
 
-import product.ProductRepository;
+import product.ProductService;
 import product.variant.attribute.ProductVariantAttribute;
-import product.variant.attribute.ProductVariantAttributeRepository;
+import product.variant.attribute.ProductVariantAttributeService;
 import product.variant.combination.ProductVariantCombination;
-import product.variant.combination.ProductVariantCombinationRepository;
+import product.variant.combination.ProductVariantCombinationService;
 import product.variant.value.ProductVariantValue;
-import product.variant.value.ProductVariantValueRepository;
+import product.variant.value.ProductVariantValueService;
+import order.item.OrderItemService;
 
+import util.input.create.CreateProductVariantData;
+import util.input.update.UpdateFieldData;
 import util.result.Result;
-import util.result.ResultState;
+import util.service.BaseService;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.Set;
 
-public class ProductVariantService {
+public class ProductVariantService extends BaseService<ProductVariant, CreateProductVariantData, UpdateFieldData> {
 
-    private final ProductRepository productRepository;
     private final ProductVariantRepository variantRepository;
-    private final ProductVariantCombinationRepository variantCombinationsRepository;
-    private final ProductVariantAttributeRepository attributeRepository;
-    private final ProductVariantValueRepository valueRepository;
     private final ProductVariantValidator variantValidator;
+    private final ProductVariantCombinationService variantCombinationService;
+    private final ProductVariantAttributeService attributeService;
+    private final ProductVariantValueService valueService;
+    private final ProductService productService;
+    private final OrderItemService orderItemService;
 
-    public ProductVariantService(ProductRepository productRepository, ProductVariantRepository variantRepository, ProductVariantCombinationRepository variantCombinationsRepository, ProductVariantAttributeRepository attributeRepository, ProductVariantValueRepository valueRepository, ProductVariantValidator variantValidator) {
-        this.productRepository = productRepository;
+    public ProductVariantService(ProductVariantRepository variantRepository, ProductVariantValidator variantValidator, ProductVariantCombinationService variantCombinationService, ProductVariantAttributeService attributeService, ProductVariantValueService valueService, ProductService productService, OrderItemService orderItemService) {
+
+        super(variantRepository, variantValidator);
+
         this.variantRepository = variantRepository;
-        this.variantCombinationsRepository = variantCombinationsRepository;
-        this.attributeRepository = attributeRepository;
-        this.valueRepository = valueRepository;
         this.variantValidator = variantValidator;
+        this.variantCombinationService = variantCombinationService;
+        this.attributeService = attributeService;
+        this.valueService = valueService;
+        this.productService = productService;
+        this.orderItemService = orderItemService;
     }
 
-    public Result createProductVariant(ProductVariant variant, LinkedList<ProductVariantCombination> combinations) {
+    @Override
+    protected ProductVariant createInstance(CreateProductVariantData data) {
+        return data.getVariant();
+    }
 
-        if (! variantValidator.validate(variant))
-            return Result.failed("Invalid product variant data.");
+    @Override
+    protected Result validateRelatedReferences(ProductVariant variant, CreateProductVariantData data) {
 
-        if (combinations == null)
+        if (data.getCombinations() == null)
             return Result.failed("Product variant combinations are required.");
 
-        if (productRepository.findByID(variant.getProductID()) == null)
+        if (productService.findProductByID(variant.getProductID()) == null)
             return Result.failed("Product was not found.");
 
-        Result combinationValidation = validateVariantCombinations(variant, combinations);
-        if (combinationValidation.getState() == ResultState.FAILED)
-            return combinationValidation;
-
-        variantRepository.add(variant);
-        combinations.forEach(variantCombinationsRepository::add);
-
-        return Result.successful("Product variant created successfully.");
+        return validateVariantCombinations(variant, data.getCombinations());
     }
 
-    public Result deleteProductVariant(int variantID) {
+    @Override
+    protected Result addRelatedInformation(ProductVariant variant, CreateProductVariantData data) {
 
-        ProductVariant variant = variantRepository.findByID(variantID);
-        if (variant == null)
-            return Result.failed("Product variant doesn't exist.");
-
-        variantRepository.remove(variant);
-        variantCombinationsRepository.removeVariant(variantID);
-
-        return Result.successful("Product variant deleted successfully.");
+        return variantCombinationService.createCombinations(data.getCombinations());
     }
 
-    public Result updateProductVariant(int variantID, String field, String value) {
+    @Override
+    protected Result deleteRelatedInformation(ProductVariant variant) {
 
-        ProductVariant variant = variantRepository.findByID(variantID);
-        if (variant == null)
-            return Result.failed("Product variant was not found.");
+        variantCombinationService.removeVariant(variant.getID());
+        orderItemService.removeProductVariant(variant.getID());
+        return Result.successful("Product variant combinations deleted.");
+    }
 
-        return switch (field) {
+    @Override
+    protected Result updateInstance(ProductVariant variant, UpdateFieldData changes) {
 
-            case "product id" -> updateProductVariantProductID(variant, value);
-            case "quantity" -> updateProductVariantQuantity(variant, value);
+        return switch (changes.getField()) {
+
+            case "product id" -> updateProductVariantProductID(variant, changes.getValue());
+            case "quantity" -> updateProductVariantQuantity(variant, changes.getValue());
 
             default -> Result.failed("Unknown product variant field.");
         };
+    }
+
+    public void deleteProductVariants(int productID) {
+
+        LinkedList<ProductVariant> variants = variantRepository.findVariants(productID);
+        if (variants == null)
+            return;
+
+        variants.forEach(variant -> delete(variant.getID()));
+    }
+
+    public ProductVariant findVariantByID(int variantID) {
+        return variantRepository.findByID(variantID);
+    }
+
+    public LinkedList<ProductVariant> findVariants(int productID) {
+        return variantRepository.findVariants(productID);
+    }
+
+    public LinkedList<ProductVariantCombination> findCombinations(int variantID) {
+        return variantCombinationService.findVariantCombinations(variantID);
+    }
+
+    public ProductVariantAttribute findAttribute(int attributeID) {
+        return attributeService.findAttributeByID(attributeID);
+    }
+
+    public ProductVariantValue findValue(int valueID) {
+        return valueService.findValueByID(valueID);
     }
 
     private Result validateVariantCombinations(ProductVariant variant, LinkedList<ProductVariantCombination> combinations) {
@@ -86,13 +118,13 @@ public class ProductVariantService {
 
         for (ProductVariantCombination combination : combinations) {
 
-            if (combination == null || combination.getVariantID() != variant.getID())
+            if (! variantCombinationService.isValidCombination(combination) || combination.getVariantID() != variant.getID())
                 return Result.failed("Invalid product variant combination data.");
 
-            if (attributeRepository.findByID(combination.getAttributeID()) == null)
+            if (attributeService.findAttributeByID(combination.getAttributeID()) == null)
                 return Result.failed("Variant attribute was not found.");
 
-            if (valueRepository.findByID(combination.getValueID()) == null)
+            if (valueService.findValueByID(combination.getValueID()) == null)
                 return Result.failed("Variant value was not found.");
 
             if (! attributeIDs.add(combination.getAttributeID()))
@@ -111,7 +143,7 @@ public class ProductVariantService {
         if (! variantValidator.validateField(productID))
             return Result.failed("Invalid product id.");
 
-        if (productRepository.findByID(productID) == null)
+        if (productService.findProductByID(productID) == null)
             return Result.failed("Product was not found.");
 
         variant.setProductID(productID);

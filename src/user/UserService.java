@@ -1,71 +1,31 @@
 package user;
 
-import order.OrderRepository;
-import product.review.ProductReviewRepository;
-import role.RoleRepository;
+import order.OrderService;
+import product.review.ProductReviewService;
+import role.RoleService;
+import util.input.update.UpdateFieldData;
 import util.list.RegexList;
 import util.result.Result;
+import util.service.BaseService;
 
 
-public class UserService {
+public class UserService extends BaseService<User, User, UpdateFieldData> {
 
     private final UserRepository userRepository;
-    private final RoleRepository roleRepository;
-    private final OrderRepository orderRepository;
-    private final ProductReviewRepository reviewRepository;
     private final UserValidator userValidator;
+    private final RoleService roleService;
+    private final OrderService orderService;
+    private final ProductReviewService reviewService;
 
-    public UserService(UserRepository userRepository, RoleRepository roleRepository, OrderRepository orderRepository, ProductReviewRepository reviewRepository, UserValidator userValidator) {
+    public UserService(UserRepository userRepository, UserValidator userValidator, RoleService roleService, OrderService orderService, ProductReviewService reviewService) {
+
+        super(userRepository, userValidator);
 
         this.userRepository = userRepository;
-        this.roleRepository = roleRepository;
-        this.orderRepository = orderRepository;
-        this.reviewRepository = reviewRepository;
         this.userValidator = userValidator;
-    }
-
-    public Result createUser(User user) {
-
-        if (! userValidator.validate(user))
-            return Result.failed("Invalid user data.");
-
-        if (! userRepository.isUnique(user))
-            return Result.failed("User with this email already exists.");
-
-        userRepository.add(user);
-
-        return Result.successful("User created successfully.");
-    }
-
-    public Result deleteUser(int userID) {
-
-        User user = userRepository.findByID(userID);
-        if (user == null)
-            return Result.failed("User doesn't exist.");
-
-        userRepository.remove(user);
-        orderRepository.removeUserID(userID);
-        reviewRepository.removeUserID(userID);
-
-        return Result.successful("Account deleted successfully.");
-    }
-
-    public Result updateAccount(int userID, String field, String value) {
-
-        User user = userRepository.findByID(userID);
-        if (user == null)
-            return Result.failed("User was not found.");
-
-        return switch (field) {
-
-            case "first name" -> updateUserFirstName(user, value);
-            case "last name" -> updateUserLastName(user, value);
-            case "address" -> updateUserAddress(user, value);
-            case "email" -> updateUserEmail(user, value);
-            case "password" -> updateUserPassword(user, value);
-
-            default -> Result.failed("Unknown account field.");
-        };
+        this.roleService = roleService;
+        this.orderService = orderService;
+        this.reviewService = reviewService;
     }
 
     public Result giveUserRole(int userID, int roleID) {
@@ -74,7 +34,7 @@ public class UserService {
         if (user == null)
             return Result.failed("User was not found.");
 
-        if (roleRepository.findByID(roleID) == null)
+        if (roleService.findRoleByID(roleID) == null)
             return Result.failed("Role was not found.");
 
         if (! user.addRole(roleID))
@@ -112,6 +72,62 @@ public class UserService {
         return Result.successful("User details loaded.", view.toString());
     }
 
+    @Override
+    protected User createInstance(User data) {
+        return data;
+    }
+
+    @Override
+    protected Result validateRelatedReferences(User user, User data) {
+
+        for (int roleID : data.getRoleIDs()) {
+
+            if (roleService.findRoleByID(roleID) == null)
+                return Result.failed("User has a invalid role reference.");
+        }
+
+        return Result.successful("User role references are valid.");
+    }
+
+    @Override
+    protected Result addRelatedInformation(User user, User data) {
+        return Result.successful("User has no related information to add.");
+    }
+
+    @Override
+    protected Result deleteRelatedInformation(User user) {
+
+        orderService.removeUserID(user.getID());
+        reviewService.removeUserReviews(user.getID());
+
+        return Result.successful("User-related records updated.");
+    }
+
+    @Override
+    protected Result updateInstance(User user, UpdateFieldData changes) {
+
+        String field = changes.getField();
+        String value = changes.getValue();
+
+        return switch (field) {
+
+            case "first name" -> updateUserFirstName(user, value);
+            case "last name" -> updateUserLastName(user, value);
+            case "address" -> updateUserAddress(user, value);
+            case "email" -> updateUserEmail(user, value);
+            case "password" -> updateUserPassword(user, value);
+
+            default -> Result.failed("Unknown account field.");
+        };
+    }
+
+    public User findUserByID(int userID) {
+        return userRepository.findByID(userID);
+    }
+
+    public void removeRoleFromUsers(int roleID) {
+        userRepository.removeRoleID(roleID);
+    }
 
     private Result updateUserFirstName(User user, String value) {
 
@@ -168,7 +184,7 @@ public class UserService {
 
         for (int roleID : user.getRoleIDs()) {
 
-            String roleName = roleRepository.findByID(roleID).getName();
+            String roleName = roleService.findRoleName(roleID);
 
             roleNames.append(roleName);
             roleNames.append("; ");

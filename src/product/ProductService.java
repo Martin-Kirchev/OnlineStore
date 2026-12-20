@@ -1,96 +1,44 @@
 package product;
 
-import category.CategoryRepository;
+import category.CategoryService;
 import product.price.ProductPrice;
-import product.price.ProductPriceRepository;
+import product.price.ProductPriceService;
 import product.price.ProductPriceValidator;
-import product.review.ProductReviewRepository;
+import product.review.ProductReviewService;
 import product.variant.ProductVariant;
-import product.variant.ProductVariantRepository;
+import product.variant.ProductVariantService;
 import product.variant.attribute.ProductVariantAttribute;
-import product.variant.attribute.ProductVariantAttributeRepository;
 import product.variant.combination.ProductVariantCombination;
-import product.variant.combination.ProductVariantCombinationRepository;
 import product.variant.value.ProductVariantValue;
-import product.variant.value.ProductVariantValueRepository;
 import util.list.RegexList;
 import util.result.Result;
+import util.result.ResultState;
+import util.input.create.CreateProductData;
+import util.input.update.UpdateFieldData;
+import util.service.BaseService;
 import java.util.LinkedList;
 
-public class ProductService {
+public class ProductService extends BaseService<Product, CreateProductData, UpdateFieldData> {
 
-    private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
-    private final ProductPriceRepository priceRepository;
-    private final ProductReviewRepository reviewRepository;
-    private final ProductVariantRepository variantRepository;
-    private final ProductVariantAttributeRepository attributeRepository;
-    private final ProductVariantCombinationRepository variantCombinationsRepository;
-    private final ProductVariantValueRepository valueRepository;
     private final ProductValidator productValidator;
     private final ProductPriceValidator priceValidator;
+    private final ProductPriceService priceService;
+    private final ProductReviewService reviewService;
+    private final ProductVariantService variantService;
+    private final CategoryService categoryService;
 
-    public ProductService(CategoryRepository categoryRepository, ProductRepository productRepository, ProductPriceRepository priceRepository, ProductReviewRepository reviewRepository, ProductVariantRepository variantRepository, ProductVariantAttributeRepository attributeRepository, ProductVariantCombinationRepository variantCombinationsRepository, ProductVariantValueRepository valueRepository, ProductValidator productValidator, ProductPriceValidator priceValidator) {
-        this.categoryRepository = categoryRepository;
+    public ProductService(ProductRepository productRepository, ProductValidator productValidator, ProductPriceValidator priceValidator, ProductPriceService priceService, ProductReviewService reviewService, ProductVariantService variantService, CategoryService categoryService) {
+
+        super(productRepository, productValidator);
+
         this.productRepository = productRepository;
-        this.priceRepository = priceRepository;
-        this.reviewRepository = reviewRepository;
-        this.variantRepository = variantRepository;
-        this.attributeRepository = attributeRepository;
-        this.variantCombinationsRepository = variantCombinationsRepository;
-        this.valueRepository = valueRepository;
         this.productValidator = productValidator;
         this.priceValidator = priceValidator;
-    }
-
-    public Result createProduct(Product product, ProductPrice price) {
-
-        if (! productValidator.validate(product))
-            return Result.failed("Invalid product data.");
-
-        if (! productRepository.isUnique(product))
-            return Result.failed("An product with this name already exists.");
-
-        if (!priceValidator.validate(price))
-            return Result.failed("Invalid product price data.");
-
-        price.setProductID(product.getID());
-        productRepository.add(product);
-        priceRepository.add(price);
-
-        return Result.successful("Product and initial price created successfully.");
-    }
-
-    public Result deleteProduct(int productID) {
-
-        Product product = productRepository.findByID(productID);
-        if (product == null)
-            return Result.failed("Product doesn't exist.");
-
-
-        productRepository.remove(product);
-        priceRepository.removeProductID(productID);
-        reviewRepository.removeProductID(productID);
-        categoryRepository.removeProductID(productID);
-        removeVariantCombinations(productID);
-        variantRepository.removeProductID(productID);
-
-        return Result.successful("Product deleted successfully.");
-    }
-
-    public Result updateProduct(int productID, String field, String value) {
-
-        Product product = productRepository.findByID(productID);
-        if (product == null)
-            return Result.failed("Product was not found.");
-
-        return switch (field) {
-
-            case "name" -> updateProductName(product, value);
-            case "description" -> updateProductDescription(product, value);
-
-            default -> Result.failed("Unknown product field.");
-        };
+        this.priceService = priceService;
+        this.reviewService = reviewService;
+        this.variantService = variantService;
+        this.categoryService = categoryService;
     }
 
     public Result viewProduct(int productID) {
@@ -99,7 +47,7 @@ public class ProductService {
         if (product == null)
             return Result.failed("Product was not found.");
 
-        ProductPrice price = priceRepository.findCurrentPrice(productID);
+        ProductPrice price = priceService.findCurrentPrice(productID);
 
         StringBuilder view = new StringBuilder(product.toString());
 
@@ -110,16 +58,64 @@ public class ProductService {
         return Result.successful("Product details loaded.", view.toString());
     }
 
-    private void removeVariantCombinations(int productID) {
+    @Override
+    protected Product createInstance(CreateProductData data) {
+        return data.getProduct();
+    }
 
-        variantRepository.findVariants(productID)
-                            .forEach(variant -> variantCombinationsRepository.removeVariant(variant.getID()));
+    @Override
+    protected Result validateRelatedReferences(Product product, CreateProductData data) {
 
+        if (! priceValidator.validate(data.getInitialPrice()))
+            return Result.failed("Invalid product price data.");
+
+        return Result.successful("Product price is valid.");
+    }
+
+    @Override
+    protected Result addRelatedInformation(Product product, CreateProductData data) {
+
+        ProductPrice price = data.getInitialPrice();
+
+        Result result = priceService.create(price);
+        if (result.getState() == ResultState.FAILED)
+            return result;
+
+        return Result.successful("Initial product price added successfully.");
+    }
+
+    @Override
+    protected Result deleteRelatedInformation(Product product) {
+
+        int productID = product.getID();
+
+        priceService.removeProductPrices(productID);
+        reviewService.removeProductReviews(productID);
+        categoryService.removeProductLinks(productID);
+        variantService.deleteProductVariants(productID);
+
+        return Result.successful("Product related information deleted.");
+    }
+
+    @Override
+    protected Result updateInstance(Product product, UpdateFieldData changes) {
+
+        return switch (changes.getField()) {
+
+            case "name" -> updateProductName(product, changes.getValue());
+            case "description" -> updateProductDescription(product, changes.getValue());
+
+            default -> Result.failed("Unknown product field.");
+        };
+    }
+
+    public Product findProductByID(int productID) {
+        return productRepository.findByID(productID);
     }
 
     private void appendProductVariants(StringBuilder view, int productID) {
 
-        LinkedList<ProductVariant> variants = variantRepository.findVariants(productID);
+        LinkedList<ProductVariant> variants = variantService.findVariants(productID);
 
         if (variants != null)
             for (ProductVariant variant : variants) {
@@ -131,14 +127,14 @@ public class ProductService {
 
     private void appendVariantCombinations(StringBuilder view, ProductVariant variant) {
 
-        LinkedList<ProductVariantCombination> combinations = variantCombinationsRepository.findVariantCombinations(variant.getID());
+        LinkedList<ProductVariantCombination> combinations = variantService.findCombinations(variant.getID());
         if (combinations == null)
             return;
 
         for (ProductVariantCombination combination : combinations) {
-            
-            ProductVariantAttribute attribute = attributeRepository.findByID(combination.getAttributeID());
-            ProductVariantValue value = valueRepository.findByID(combination.getValueID());
+
+            ProductVariantAttribute attribute = variantService.findAttribute(combination.getAttributeID());
+            ProductVariantValue value = variantService.findValue(combination.getValueID());
 
             if (attribute != null && value != null)
                 view.append(String.format("  - %s: %s\n", attribute.getName(), value.getName()));
@@ -166,4 +162,5 @@ public class ProductService {
         product.setDescription(value);
         return Result.successful("Description updated successfully.");
     }
+
 }

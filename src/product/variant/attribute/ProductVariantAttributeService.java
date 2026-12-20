@@ -1,59 +1,62 @@
 package product.variant.attribute;
 
-import product.variant.combination.ProductVariantCombinationRepository;
+import product.variant.combination.ProductVariantCombinationService;
 
 import util.list.RegexList;
+import util.input.update.UpdateFieldData;
 import util.result.Result;
+import util.service.BaseService;
 
-public class ProductVariantAttributeService {
+public class ProductVariantAttributeService extends BaseService<ProductVariantAttribute, ProductVariantAttribute, UpdateFieldData> {
 
     private final ProductVariantAttributeRepository attributeRepository;
-    private final ProductVariantCombinationRepository variantCombinationsRepository;
     private final ProductVariantAttributeValidator attributeValidator;
+    private final ProductVariantCombinationService variantCombinationService;
 
-    public ProductVariantAttributeService(ProductVariantAttributeRepository attributeRepository, ProductVariantCombinationRepository variantCombinationsRepository, ProductVariantAttributeValidator attributeValidator) {
+    public ProductVariantAttributeService(ProductVariantAttributeRepository attributeRepository, ProductVariantAttributeValidator attributeValidator, ProductVariantCombinationService variantCombinationService) {
+
+        super(attributeRepository, attributeValidator);
+
         this.attributeRepository = attributeRepository;
-        this.variantCombinationsRepository = variantCombinationsRepository;
         this.attributeValidator = attributeValidator;
+        this.variantCombinationService = variantCombinationService;
     }
 
-    public Result createProductVariantAttribute(ProductVariantAttribute attribute) {
+    @Override
+    protected ProductVariantAttribute createInstance(ProductVariantAttribute data) {
+        return data;
+    }
 
-        if (! attributeValidator.validate(attribute))
-            return Result.failed("Invalid attribute data.");
+    @Override
+    protected Result validateRelatedReferences(ProductVariantAttribute attribute, ProductVariantAttribute data) {
+        return Result.successful("Attribute references are valid.");
+    }
 
-        if (! attributeRepository.isUnique(attribute))
-            return Result.failed("An attribute with this name already exists.");
-
-        attributeRepository.add(attribute);
-
+    @Override
+    protected Result addRelatedInformation(ProductVariantAttribute attribute, ProductVariantAttribute data) {
         return Result.successful("Attribute created successfully.");
     }
 
-    public Result deleteProductVariantAttribute(int attributeID) {
+    @Override
+    protected Result deleteRelatedInformation(ProductVariantAttribute attribute) {
 
-        ProductVariantAttribute attribute = attributeRepository.findByID(attributeID);
-        if (attribute == null)
-            return Result.failed("Attribute doesn't exist.");
-
-        attributeRepository.remove(attribute);
-        variantCombinationsRepository.removeAttribute(attributeID);
-
-        return Result.successful("Account deleted successfully.");
+        variantCombinationService.removeAttribute(attribute.getID());
+        return Result.successful("Attribute combinations deleted.");
     }
 
-    public Result updateProductVariantAttribute(int attributeID, String field, String value) {
+    @Override
+    protected Result updateInstance(ProductVariantAttribute attribute, UpdateFieldData changes) {
 
-        ProductVariantAttribute attribute = attributeRepository.findByID(attributeID);
-        if (attribute == null)
-            return Result.failed("Attribute was not found.");
+        return switch (changes.getField()) {
 
-        return switch (field) {
-
-            case "name" -> updateAttributedName(attribute, value);
+            case "name" -> updateAttributedName(attribute, changes.getValue());
 
             default -> Result.failed("Unknown attribute field.");
         };
+    }
+
+    public ProductVariantAttribute findAttributeByID(int attributeID) {
+        return attributeRepository.findByID(attributeID);
     }
 
     private Result updateAttributedName(ProductVariantAttribute attribute, String value) {

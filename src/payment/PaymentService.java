@@ -1,58 +1,58 @@
 package payment;
 
 import util.list.RegexList;
+import util.input.update.UpdateFieldData;
 import util.result.Result;
+import util.service.BaseService;
 
 
-public class PaymentService {
+public class PaymentService extends BaseService<Payment, Payment, UpdateFieldData> {
 
     private final PaymentRepository paymentRepository;
     private final PaymentValidator paymentValidator;
 
     public PaymentService(PaymentRepository paymentRepository, PaymentValidator paymentValidator) {
 
+        super(paymentRepository, paymentValidator);
         this.paymentRepository = paymentRepository;
         this.paymentValidator = paymentValidator;
     }
 
-    public Result createPayment(Payment payment) {
+    @Override
+    protected Payment createInstance(Payment data) {
+        return data;
+    }
 
-        if (!paymentValidator.validate(payment))
-            return Result.failed("Invalid payment data.");
+    @Override
+    protected Result validateRelatedReferences(Payment payment, Payment data) {
+        return Result.successful("Payment references are valid.");
+    }
 
-        if (paymentRepository.findByID(payment.getID()) != null)
-            return Result.failed("Payment already exists.");
-
-        paymentRepository.add(payment);
+    @Override
+    protected Result addRelatedInformation(Payment payment, Payment data) {
         return Result.successful("Payment created successfully.");
     }
 
-    public Result deletePayment(int paymentID) {
+    @Override
+    protected Result deleteRelatedInformation(Payment payment) {
+        return Result.successful("Payment has no related records.");
+    }
 
-        Payment payment = paymentRepository.findByID(paymentID);
-        if (payment == null)
-            return Result.failed("Payment was not found.");
+    @Override
+    protected Result updateInstance(Payment payment, UpdateFieldData changes) {
 
-        paymentRepository.remove(payment);
-        return Result.successful("Payment deleted successfully.");
+        return switch (changes.getField()) {
+
+            case "type" -> updatePaymentType(payment, changes.getValue());
+            case "status" -> updatePaymentStatus(payment, changes.getValue());
+            case "price" -> updatePaymentPrice(payment, changes.getValue());
+
+            default -> Result.failed("Unknown payment field.");
+        };
     }
 
     public Payment findPaymentByID(int paymentID) {
         return paymentRepository.findByID(paymentID);
-    }
-
-    public Result updatePayment(int paymentID, String field, String value) {
-
-        Payment payment = paymentRepository.findByID(paymentID);
-        if (payment == null)
-            return Result.failed("Payment was not found.");
-
-        return switch (field) {
-            case "type" -> updatePaymentType(payment, value);
-            case "status" -> updatePaymentStatus(payment, value);
-            case "price" -> updatePaymentPrice(payment, value);
-            default -> Result.failed("Unknown payment field.");
-        };
     }
 
     private Result updatePaymentType(Payment payment, String value) {

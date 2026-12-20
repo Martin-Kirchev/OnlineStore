@@ -1,58 +1,62 @@
 package product.variant.value;
 
-import product.variant.combination.ProductVariantCombinationRepository;
+import product.variant.combination.ProductVariantCombinationService;
 
 import util.list.RegexList;
+import util.input.update.UpdateFieldData;
 import util.result.Result;
+import util.service.BaseService;
 
-public class ProductVariantValueService {
+public class ProductVariantValueService extends BaseService<ProductVariantValue, ProductVariantValue, UpdateFieldData> {
 
     private final ProductVariantValueRepository valueRepository;
-    private final ProductVariantCombinationRepository variantCombinationsRepository;
     private final ProductVariantValueValidator valueValidator;
+    private final ProductVariantCombinationService variantCombinationService;
 
-    public ProductVariantValueService(ProductVariantValueRepository valueRepository, ProductVariantCombinationRepository variantCombinationsRepository, ProductVariantValueValidator valueValidator) {
+    public ProductVariantValueService(ProductVariantValueRepository valueRepository, ProductVariantValueValidator valueValidator, ProductVariantCombinationService variantCombinationService) {
+
+        super(valueRepository, valueValidator);
+
         this.valueRepository = valueRepository;
-        this.variantCombinationsRepository = variantCombinationsRepository;
         this.valueValidator = valueValidator;
+        this.variantCombinationService = variantCombinationService;
     }
 
-    public Result createProductVariantValue(ProductVariantValue value) {
+    @Override
+    protected ProductVariantValue createInstance(ProductVariantValue data) {
+        return data;
+    }
 
-        if (! valueValidator.validate(value))
-            return Result.failed("Invalid variant value data.");
+    @Override
+    protected Result validateRelatedReferences(ProductVariantValue value, ProductVariantValue data) {
+        return Result.successful("Variant value references are valid.");
+    }
 
-        if (! valueRepository.isUnique(value))
-            return Result.failed("A variant value with this name already exists.");
-
-        valueRepository.add(value);
+    @Override
+    protected Result addRelatedInformation(ProductVariantValue value, ProductVariantValue data) {
         return Result.successful("Variant value created successfully.");
     }
 
-    public Result deleteProductVariantValue(int valueID) {
+    @Override
+    protected Result deleteRelatedInformation(ProductVariantValue value) {
 
-        ProductVariantValue value = valueRepository.findByID(valueID);
-        if (value == null)
-            return Result.failed("Variant value doesn't exist.");
-
-        valueRepository.remove(value);
-        variantCombinationsRepository.removeValue(valueID);
-
-        return Result.successful("Variant value deleted successfully.");
+        variantCombinationService.removeValue(value.getID());
+        return Result.successful("Variant value combinations deleted.");
     }
 
-    public Result updateProductVariantValue(int valueID, String field, String value) {
+    @Override
+    protected Result updateInstance(ProductVariantValue variantValue, UpdateFieldData changes) {
 
-        ProductVariantValue variantValue = valueRepository.findByID(valueID);
-        if (variantValue == null)
-            return Result.failed("Variant value was not found.");
+        return switch (changes.getField()) {
 
-        return switch (field) {
-
-            case "name" -> updateVariantValueName(variantValue, value);
+            case "name" -> updateVariantValueName(variantValue, changes.getValue());
 
             default -> Result.failed("Unknown variant value field.");
         };
+    }
+
+    public ProductVariantValue findValueByID(int valueID) {
+        return valueRepository.findByID(valueID);
     }
 
     private Result updateVariantValueName(ProductVariantValue variantValue, String value) {

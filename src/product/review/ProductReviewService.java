@@ -1,73 +1,36 @@
 package product.review;
 
-import product.ProductRepository;
+import product.Product;
+import product.ProductService;
 
 import user.User;
-import user.UserRepository;
+import user.UserService;
 import util.list.RegexList;
+import util.input.update.UpdateFieldData;
 import util.result.Result;
+import util.service.BaseService;
 import java.util.LinkedList;
 
-public class ProductReviewService {
+public class ProductReviewService extends BaseService<ProductReview, ProductReview, UpdateFieldData> {
 
-    private final UserRepository userRepository;
-    private final ProductRepository productRepository;
     private final ProductReviewRepository reviewRepository;
     private final ProductReviewValidator reviewValidator;
+    private final UserService userService;
+    private final ProductService productService;
 
-    public ProductReviewService(UserRepository userRepository, ProductRepository productRepository, ProductReviewRepository reviewRepository, ProductReviewValidator reviewValidator) {
-        this.userRepository = userRepository;
-        this.productRepository = productRepository;
+    public ProductReviewService(ProductReviewRepository reviewRepository, ProductReviewValidator reviewValidator, UserService userService, ProductService productService) {
+
+        super(reviewRepository, reviewValidator);
+
         this.reviewRepository = reviewRepository;
         this.reviewValidator = reviewValidator;
-    }
-
-    public Result createProductReview(ProductReview review) {
-
-        if (! reviewValidator.validate(review))
-            return Result.failed("Invalid product review data.");
-
-        if (! reviewRepository.isUnique(review))
-            return Result.failed("This user has already reviewed this product.");
-
-        if (userRepository.findByID(review.getUserID()) == null)
-            return Result.failed("Review user was not found.");
-
-        if (productRepository.findByID(review.getProductID()) == null)
-            return Result.failed("Review product was not found.");
-
-        reviewRepository.add(review);
-        return Result.successful("Product review created successfully.");
-    }
-
-    public Result deleteProductReview(int reviewID) {
-
-        ProductReview review = reviewRepository.findByID(reviewID);
-        if (review == null)
-            return Result.failed("Product review doesn't exist.");
-
-        reviewRepository.remove(review);
-        return Result.successful("Product review deleted successfully.");
-    }
-
-    public Result updateProductReview(int reviewID, String field, String value) {
-
-        ProductReview review = reviewRepository.findByID(reviewID);
-        if (review == null)
-            return Result.failed("Product review was not found.");
-
-        return switch (field) {
-
-            case "rating" -> updateReviewRating(review, value);
-            case "description" -> updateReviewDescription(review, value);
-
-            default -> Result.failed("Unknown product review field.");
-        };
+        this.userService = userService;
+        this.productService = productService;
     }
 
     public Result viewProductReviews(int productID) {
 
-        Product product = productRepository.findByID(productID);
+        Product product = productService.findProductByID(productID);
         if (product == null)
             return Result.failed("Product was not found.");
 
@@ -78,13 +41,61 @@ public class ProductReviewService {
         return Result.successful("Product reviews loaded.", formatProductReviews(reviews));
     }
 
+    @Override
+    protected ProductReview createInstance(ProductReview data) {
+        return data;
+    }
+
+    @Override
+    protected Result validateRelatedReferences(ProductReview review, ProductReview data) {
+
+        if (userService.findUserByID(review.getUserID()) == null)
+            return Result.failed("Review user was not found.");
+
+        if (productService.findProductByID(review.getProductID()) == null)
+            return Result.failed("Review product was not found.");
+
+        return Result.successful("Product review references are valid.");
+    }
+
+    @Override
+    protected Result addRelatedInformation(ProductReview review, ProductReview data) {
+        return Result.successful("Product review created successfully.");
+    }
+
+    @Override
+    protected Result deleteRelatedInformation(ProductReview review) {
+        return Result.successful("Product review has no related records.");
+    }
+
+    @Override
+    protected Result updateInstance(ProductReview review, UpdateFieldData changes) {
+
+        return switch (changes.getField()) {
+
+            case "rating" -> updateReviewRating(review, changes.getValue());
+            case "description" -> updateReviewDescription(review, changes.getValue());
+
+            default -> Result.failed("Unknown product review field.");
+        };
+    }
+
+    public void removeProductReviews(int productID) {
+
+        reviewRepository.removeProductID(productID);
+    }
+
+    public void removeUserReviews(int userID) {
+        reviewRepository.removeUserID(userID);
+    }
+
     private String formatProductReviews(LinkedList<ProductReview> reviews) {
 
         StringBuilder view = new StringBuilder();
 
         for (ProductReview review : reviews) {
 
-            User reviewer = userRepository.findByID(review.getUserID());
+            User reviewer = userService.findUserByID(review.getUserID());
 
             String reviewerDetails = reviewer == null ? "Unknown user" : reviewer.toString();
 
