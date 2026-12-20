@@ -17,6 +17,12 @@ public class ProductVariantCombinationRepository implements Repository<ProductVa
         repository.remove(combination);
     }
 
+    public boolean removeCombination(ProductVariantCombination combination) {
+        return repository.removeIf(existing -> existing.getVariantID() == combination.getVariantID() &&
+                                                existing.getAttributeID() == combination.getAttributeID() &&
+                                                existing.getValueID() == combination.getValueID());
+    }
+
     public void removeVariant(int variantID) {
         repository.removeIf(combination -> combination.getVariantID() == variantID);
     }

@@ -36,7 +36,7 @@ public class ProductReviewRepository extends BaseRepository<ProductReview> {
     public void removeProductID(int productID) {
 
         this.getStream()
-                .filter(price -> price.getProductID() == productID)
+                .filter(review -> review.getProductID() == productID)
                 .forEach(getRepository()::remove);
     }
 
