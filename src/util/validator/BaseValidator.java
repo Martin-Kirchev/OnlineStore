@@ -1,8 +1,6 @@
 package util.validator;
 
-import util.entity.BaseEntity;
-
-public abstract class BaseValidator<T extends BaseEntity> implements Validator<T> {
+public abstract class BaseValidator<T> implements Validator<T> {
 
     public abstract boolean validate(T instance);
 

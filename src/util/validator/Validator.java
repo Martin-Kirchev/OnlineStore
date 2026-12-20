@@ -1,8 +1,6 @@
 package util.validator;
 
-import util.entity.BaseEntity;
-
-public interface Validator<T extends BaseEntity> {
+public interface Validator<T> {
 
     boolean validate(T instance);
 
