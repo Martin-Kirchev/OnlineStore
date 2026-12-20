@@ -1,7 +1,6 @@
 package util.service;
 
 import util.entity.BaseEntity;
-import util.input.create.CreateInput;
 import util.input.update.UpdateInput;
 import util.repository.BaseRepository;
 import util.result.Result;
@@ -19,12 +18,12 @@ public abstract class BaseService<T extends BaseEntity, C, U> implements Service
     }
 
     @Override
-    public Result create(CreateInput<C> input) {
+    public Result create(C input) {
 
-        if (input == null || input.getData() == null)
+        if (input == null)
             return Result.failed("Create input is required.");
 
-        T instance = createInstance(input.getData());
+        T instance = createInstance(input);
         if (instance == null)
             return Result.failed("Could not create instance from input.");
 
@@ -34,13 +33,13 @@ public abstract class BaseService<T extends BaseEntity, C, U> implements Service
         if (result.getState() == ResultState.FAILED)
             return result;
 
-        result = validateRelatedReferences(instance, input.getData());
+        result = validateRelatedReferences(instance, input);
         if (result.getState() == ResultState.FAILED)
             return result;
 
         repository.add(instance);
 
-        result = addRelatedInformation(instance, input.getData());
+        result = addRelatedInformation(instance, input);
         if (result.getState() == ResultState.FAILED) {
 
             repository.remove(instance);
@@ -81,10 +80,10 @@ public abstract class BaseService<T extends BaseEntity, C, U> implements Service
 
     protected Result validateAndCheckUnique(T instance) {
 
-        if (!validator.validate(instance))
+        if (! validator.validate(instance))
             return Result.failed("Invalid data.");
 
-        if (!repository.isUnique(instance))
+        if (! repository.isUnique(instance))
             return Result.failed("Instance already exists.");
 
         return Result.successful("Instance is valid and unique");
