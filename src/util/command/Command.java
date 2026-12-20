@@ -1,4 +1,4 @@
-package command;
+package util.command;
 
 import util.result.Result;
 

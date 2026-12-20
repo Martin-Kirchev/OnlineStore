@@ -1,14 +1,14 @@
-package command.list;
+package util.command.list;
 
-import command.Command;
+import util.command.Command;
 import user.User;
 import user.UserService;
 import util.result.Result;
 
 public class CreateUserCommand implements Command {
 
-    UserService receiver;
-    User user;
+    private final UserService receiver;
+    private final User user;
 
     public CreateUserCommand(UserService receiver, User user) {
         this.receiver = receiver;
@@ -17,6 +17,6 @@ public class CreateUserCommand implements Command {
 
     @Override
     public Result execute() {
-        return receiver.createUser(user);
+        return receiver.create(user);
     }
 }
