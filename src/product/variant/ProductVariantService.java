@@ -21,18 +21,21 @@ public class ProductVariantService extends BaseService<ProductVariant, CreatePro
 
     private final ProductVariantRepository variantRepository;
     private final ProductVariantValidator variantValidator;
-    private final ProductVariantCombinationService variantCombinationService;
-    private final ProductVariantAttributeService attributeService;
-    private final ProductVariantValueService valueService;
-    private final ProductService productService;
-    private final OrderItemService orderItemService;
+    private ProductVariantCombinationService variantCombinationService;
+    private ProductVariantAttributeService attributeService;
+    private ProductVariantValueService valueService;
+    private ProductService productService;
+    private OrderItemService orderItemService;
 
-    public ProductVariantService(ProductVariantRepository variantRepository, ProductVariantValidator variantValidator, ProductVariantCombinationService variantCombinationService, ProductVariantAttributeService attributeService, ProductVariantValueService valueService, ProductService productService, OrderItemService orderItemService) {
+    public ProductVariantService(ProductVariantRepository variantRepository, ProductVariantValidator variantValidator) {
 
         super(variantRepository, variantValidator);
 
         this.variantRepository = variantRepository;
         this.variantValidator = variantValidator;
+    }
+
+    public void connect(ProductVariantCombinationService variantCombinationService, ProductVariantAttributeService attributeService, ProductVariantValueService valueService, ProductService productService, OrderItemService orderItemService) {
         this.variantCombinationService = variantCombinationService;
         this.attributeService = attributeService;
         this.valueService = valueService;

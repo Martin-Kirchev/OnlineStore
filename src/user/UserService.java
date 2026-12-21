@@ -13,16 +13,19 @@ public class UserService extends BaseService<User, User> {
 
     private final UserRepository userRepository;
     private final UserValidator userValidator;
-    private final RoleService roleService;
-    private final OrderService orderService;
-    private final ProductReviewService reviewService;
+    private RoleService roleService;
+    private OrderService orderService;
+    private ProductReviewService reviewService;
 
-    public UserService(UserRepository userRepository, UserValidator userValidator, RoleService roleService, OrderService orderService, ProductReviewService reviewService) {
+    public UserService(UserRepository userRepository, UserValidator userValidator) {
 
         super(userRepository, userValidator);
 
         this.userRepository = userRepository;
         this.userValidator = userValidator;
+    }
+
+    public void connect(RoleService roleService, OrderService orderService, ProductReviewService reviewService) {
         this.roleService = roleService;
         this.orderService = orderService;
         this.reviewService = reviewService;

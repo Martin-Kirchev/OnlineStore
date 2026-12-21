@@ -10,16 +10,17 @@ public class ProductPriceService extends BaseService<ProductPrice, ProductPrice>
 
     private final ProductPriceRepository priceRepository;
     private final ProductPriceValidator priceValidator;
-    private final ProductService productService;
+    private ProductService productService;
 
-    public ProductPriceService(ProductPriceRepository priceRepository, ProductPriceValidator priceValidator, ProductService productService) {
+    public ProductPriceService(ProductPriceRepository priceRepository, ProductPriceValidator priceValidator) {
 
         super(priceRepository, priceValidator);
 
         this.priceRepository = priceRepository;
         this.priceValidator = priceValidator;
-        this.productService = productService;
     }
+
+    public void connect(ProductService productService) { this.productService = productService; }
 
     public Result viewProductPrices(int productID) {
 

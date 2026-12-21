@@ -23,18 +23,21 @@ public class ProductService extends BaseService<Product, CreateProductData> {
     private final ProductRepository productRepository;
     private final ProductValidator productValidator;
     private final ProductPriceValidator priceValidator;
-    private final ProductPriceService priceService;
-    private final ProductReviewService reviewService;
-    private final ProductVariantService variantService;
-    private final CategoryService categoryService;
+    private ProductPriceService priceService;
+    private ProductReviewService reviewService;
+    private ProductVariantService variantService;
+    private CategoryService categoryService;
 
-    public ProductService(ProductRepository productRepository, ProductValidator productValidator, ProductPriceValidator priceValidator, ProductPriceService priceService, ProductReviewService reviewService, ProductVariantService variantService, CategoryService categoryService) {
+    public ProductService(ProductRepository productRepository, ProductValidator productValidator, ProductPriceValidator priceValidator) {
 
         super(productRepository, productValidator);
 
         this.productRepository = productRepository;
         this.productValidator = productValidator;
         this.priceValidator = priceValidator;
+    }
+
+    public void connect(ProductPriceService priceService, ProductReviewService reviewService, ProductVariantService variantService, CategoryService categoryService) {
         this.priceService = priceService;
         this.reviewService = reviewService;
         this.variantService = variantService;

@@ -11,16 +11,17 @@ public class ProductVariantAttributeService extends BaseService<ProductVariantAt
 
     private final ProductVariantAttributeRepository attributeRepository;
     private final ProductVariantAttributeValidator attributeValidator;
-    private final ProductVariantCombinationService variantCombinationService;
+    private ProductVariantCombinationService variantCombinationService;
 
-    public ProductVariantAttributeService(ProductVariantAttributeRepository attributeRepository, ProductVariantAttributeValidator attributeValidator, ProductVariantCombinationService variantCombinationService) {
+    public ProductVariantAttributeService(ProductVariantAttributeRepository attributeRepository, ProductVariantAttributeValidator attributeValidator) {
 
         super(attributeRepository, attributeValidator);
 
         this.attributeRepository = attributeRepository;
         this.attributeValidator = attributeValidator;
-        this.variantCombinationService = variantCombinationService;
     }
+
+    public void connect(ProductVariantCombinationService variantCombinationService) { this.variantCombinationService = variantCombinationService; }
 
     public Result viewAttribute(int attributeID) {
 

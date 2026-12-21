@@ -11,16 +11,17 @@ public class ProductVariantValueService extends BaseService<ProductVariantValue,
 
     private final ProductVariantValueRepository valueRepository;
     private final ProductVariantValueValidator valueValidator;
-    private final ProductVariantCombinationService variantCombinationService;
+    private ProductVariantCombinationService variantCombinationService;
 
-    public ProductVariantValueService(ProductVariantValueRepository valueRepository, ProductVariantValueValidator valueValidator, ProductVariantCombinationService variantCombinationService) {
+    public ProductVariantValueService(ProductVariantValueRepository valueRepository, ProductVariantValueValidator valueValidator) {
 
         super(valueRepository, valueValidator);
 
         this.valueRepository = valueRepository;
         this.valueValidator = valueValidator;
-        this.variantCombinationService = variantCombinationService;
     }
+
+    public void connect(ProductVariantCombinationService variantCombinationService) { this.variantCombinationService = variantCombinationService; }
 
     public Result viewValue(int valueID) {
 

@@ -11,17 +11,18 @@ public class CategoryService extends BaseService<Category, Category> {
 
     private final CategoryRepository categoryRepository;
     private final CategoryValidator categoryValidator;
-    private final ProductService productService;
+    private ProductService productService;
 
 
-    public CategoryService(CategoryRepository categoryRepository, CategoryValidator categoryValidator, ProductService productService) {
+    public CategoryService(CategoryRepository categoryRepository, CategoryValidator categoryValidator) {
 
         super(categoryRepository, categoryValidator);
 
         this.categoryRepository = categoryRepository;
         this.categoryValidator = categoryValidator;
-        this.productService = productService;
     }
+
+    public void connect(ProductService productService) { this.productService = productService; }
 
     public Result addInnerCategory(int categoryID, int innerCategoryID) {
 

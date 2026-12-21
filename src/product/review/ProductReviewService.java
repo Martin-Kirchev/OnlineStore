@@ -15,15 +15,18 @@ public class ProductReviewService extends BaseService<ProductReview, ProductRevi
 
     private final ProductReviewRepository reviewRepository;
     private final ProductReviewValidator reviewValidator;
-    private final UserService userService;
-    private final ProductService productService;
+    private UserService userService;
+    private ProductService productService;
 
-    public ProductReviewService(ProductReviewRepository reviewRepository, ProductReviewValidator reviewValidator, UserService userService, ProductService productService) {
+    public ProductReviewService(ProductReviewRepository reviewRepository, ProductReviewValidator reviewValidator) {
 
         super(reviewRepository, reviewValidator);
 
         this.reviewRepository = reviewRepository;
         this.reviewValidator = reviewValidator;
+    }
+
+    public void connect(UserService userService, ProductService productService) {
         this.userService = userService;
         this.productService = productService;
     }

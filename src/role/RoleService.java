@@ -11,16 +11,17 @@ public class RoleService extends BaseService<Role, Role> {
 
     private final RoleRepository roleRepository;
     private final RoleValidator roleValidator;
-    private final UserService userService;
+    private UserService userService;
 
-    public RoleService(RoleRepository roleRepository, RoleValidator roleValidator, UserService userService) {
+    public RoleService(RoleRepository roleRepository, RoleValidator roleValidator) {
 
         super(roleRepository, roleValidator);
 
         this.roleRepository = roleRepository;
         this.roleValidator = roleValidator;
-        this.userService = userService;
     }
+
+    public void connect(UserService userService) { this.userService = userService; }
 
     public Result viewRole(int roleID) {
 

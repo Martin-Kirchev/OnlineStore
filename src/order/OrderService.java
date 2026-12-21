@@ -21,17 +21,20 @@ public class OrderService extends BaseService<Order, CreateOrderData> {
 
     private final OrderRepository orderRepository;
     private final OrderValidator orderValidator;
-    private final OrderItemService orderItemService;
-    private final ProductVariantService variantService;
-    private final UserService userService;
-    private final PaymentService paymentService;
+    private OrderItemService orderItemService;
+    private ProductVariantService variantService;
+    private UserService userService;
+    private PaymentService paymentService;
 
-    public OrderService(OrderRepository orderRepository, OrderValidator orderValidator, OrderItemService orderItemService, ProductVariantService variantService, UserService userService, PaymentService paymentService) {
+    public OrderService(OrderRepository orderRepository, OrderValidator orderValidator) {
 
         super(orderRepository, orderValidator);
 
         this.orderRepository = orderRepository;
         this.orderValidator = orderValidator;
+    }
+
+    public void connect(OrderItemService orderItemService, ProductVariantService variantService, UserService userService, PaymentService paymentService) {
         this.orderItemService = orderItemService;
         this.variantService = variantService;
         this.userService = userService;
