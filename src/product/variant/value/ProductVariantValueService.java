@@ -22,6 +22,15 @@ public class ProductVariantValueService extends BaseService<ProductVariantValue,
         this.variantCombinationService = variantCombinationService;
     }
 
+    public Result viewValue(int valueID) {
+
+        ProductVariantValue value = findValueByID(valueID);
+        if (value == null)
+            return Result.failed("Variant value was not found.");
+
+        return Result.successful("Variant value loaded.", value.toString());
+    }
+
     @Override
     protected ProductVariantValue createInstance(ProductVariantValue data) {
         return data;

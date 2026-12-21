@@ -22,6 +22,15 @@ public class ProductVariantAttributeService extends BaseService<ProductVariantAt
         this.variantCombinationService = variantCombinationService;
     }
 
+    public Result viewAttribute(int attributeID) {
+
+        ProductVariantAttribute attribute = findAttributeByID(attributeID);
+        if (attribute == null)
+            return Result.failed("Variant attribute was not found.");
+
+        return Result.successful("Variant attribute loaded.", attribute.toString());
+    }
+
     @Override
     protected ProductVariantAttribute createInstance(ProductVariantAttribute data) {
         return data;
