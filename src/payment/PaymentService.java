@@ -6,7 +6,7 @@ import util.result.Result;
 import util.service.BaseService;
 
 
-public class PaymentService extends BaseService<Payment, Payment, UpdateFieldData> {
+public class PaymentService extends BaseService<Payment, Payment> {
 
     private final PaymentRepository paymentRepository;
     private final PaymentValidator paymentValidator;

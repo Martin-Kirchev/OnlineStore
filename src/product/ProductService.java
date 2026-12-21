@@ -18,7 +18,7 @@ import util.input.update.UpdateFieldData;
 import util.service.BaseService;
 import java.util.LinkedList;
 
-public class ProductService extends BaseService<Product, CreateProductData, UpdateFieldData> {
+public class ProductService extends BaseService<Product, CreateProductData> {
 
     private final ProductRepository productRepository;
     private final ProductValidator productValidator;

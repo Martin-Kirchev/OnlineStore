@@ -9,7 +9,7 @@ import util.result.Result;
 import util.service.BaseService;
 
 
-public class UserService extends BaseService<User, User, UpdateFieldData> {
+public class UserService extends BaseService<User, User> {
 
     private final UserRepository userRepository;
     private final UserValidator userValidator;

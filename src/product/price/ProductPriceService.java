@@ -6,7 +6,7 @@ import util.result.Result;
 import util.service.BaseService;
 import java.util.LinkedList;
 
-public class ProductPriceService extends BaseService<ProductPrice, ProductPrice, UpdateFieldData> {
+public class ProductPriceService extends BaseService<ProductPrice, ProductPrice> {
 
     private final ProductPriceRepository priceRepository;
     private final ProductPriceValidator priceValidator;

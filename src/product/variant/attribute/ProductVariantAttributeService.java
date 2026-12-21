@@ -7,7 +7,7 @@ import util.input.update.UpdateFieldData;
 import util.result.Result;
 import util.service.BaseService;
 
-public class ProductVariantAttributeService extends BaseService<ProductVariantAttribute, ProductVariantAttribute, UpdateFieldData> {
+public class ProductVariantAttributeService extends BaseService<ProductVariantAttribute, ProductVariantAttribute> {
 
     private final ProductVariantAttributeRepository attributeRepository;
     private final ProductVariantAttributeValidator attributeValidator;

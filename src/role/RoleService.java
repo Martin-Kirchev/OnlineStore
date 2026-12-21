@@ -7,7 +7,7 @@ import util.result.Result;
 import util.service.BaseService;
 
 
-public class RoleService extends BaseService<Role, Role, UpdateFieldData> {
+public class RoleService extends BaseService<Role, Role> {
 
     private final RoleRepository roleRepository;
     private final RoleValidator roleValidator;

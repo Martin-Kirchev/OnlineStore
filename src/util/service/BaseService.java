@@ -1,13 +1,13 @@
 package util.service;
 
 import util.entity.BaseEntity;
-import util.input.update.UpdateInput;
+import util.input.update.UpdateFieldData;
 import util.repository.BaseRepository;
 import util.result.Result;
 import util.result.ResultState;
 import util.validator.Validator;
 
-public abstract class BaseService<T extends BaseEntity, C, U> implements Service<C, U> {
+public abstract class BaseService<T extends BaseEntity, C> implements Service<C> {
 
     private final BaseRepository<T> repository;
     private final Validator<T> validator;
@@ -66,16 +66,16 @@ public abstract class BaseService<T extends BaseEntity, C, U> implements Service
     }
 
     @Override
-    public Result update(UpdateInput<U> input) {
+    public Result update(UpdateFieldData input) {
 
-        if (input == null || input.getChanges() == null)
+        if (input == null)
             return Result.failed("Update input is required.");
 
         T instance = repository.findByID(input.getID());
         if (instance == null)
             return Result.failed("Instance was not found.");
 
-        return updateInstance(instance, input.getChanges());
+        return updateInstance(instance, input);
     }
 
     protected Result validateAndCheckUnique(T instance) {
@@ -97,7 +97,7 @@ public abstract class BaseService<T extends BaseEntity, C, U> implements Service
 
     protected abstract Result deleteRelatedInformation(T instance);
 
-    protected abstract Result updateInstance(T instance, U changes);
+    protected abstract Result updateInstance(T instance, UpdateFieldData changes);
 
     protected T findByID(int id) {
         return repository.findByID(id);

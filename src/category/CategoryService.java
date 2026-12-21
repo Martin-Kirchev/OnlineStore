@@ -7,7 +7,7 @@ import util.result.Result;
 import util.service.BaseService;
 
 
-public class CategoryService extends BaseService<Category, Category, UpdateFieldData> {
+public class CategoryService extends BaseService<Category, Category> {
 
     private final CategoryRepository categoryRepository;
     private final CategoryValidator categoryValidator;

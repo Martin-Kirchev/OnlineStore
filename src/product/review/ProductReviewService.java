@@ -11,7 +11,7 @@ import util.result.Result;
 import util.service.BaseService;
 import java.util.LinkedList;
 
-public class ProductReviewService extends BaseService<ProductReview, ProductReview, UpdateFieldData> {
+public class ProductReviewService extends BaseService<ProductReview, ProductReview> {
 
     private final ProductReviewRepository reviewRepository;
     private final ProductReviewValidator reviewValidator;

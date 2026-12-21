@@ -18,7 +18,6 @@ import util.input.create.CreateProductVariantData;
 import util.input.create.CreateOrderData;
 import util.input.CommandInput;
 import util.input.IdPair;
-import util.input.update.UpdateInput;
 import util.input.update.UpdateFieldData;
 import util.result.Result;
 
@@ -219,8 +218,8 @@ public class UserInterface {
         return new CreateOrderData(order, payment, items);
     }
 
-    private UpdateInput<UpdateFieldData> inputUpdate() {
-        return new UpdateInput<>(inputInt("ID"), new UpdateFieldData(inputString("field"), inputString("value")));
+    private UpdateFieldData inputUpdate() {
+        return new UpdateFieldData(inputInt("ID"), inputString("field"), inputString("value"));
     }
 
     private String inputString(String field) {

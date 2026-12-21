@@ -17,7 +17,7 @@ import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.Set;
 
-public class ProductVariantService extends BaseService<ProductVariant, CreateProductVariantData, UpdateFieldData> {
+public class ProductVariantService extends BaseService<ProductVariant, CreateProductVariantData> {
 
     private final ProductVariantRepository variantRepository;
     private final ProductVariantValidator variantValidator;

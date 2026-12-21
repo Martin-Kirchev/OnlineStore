@@ -26,7 +26,6 @@ import util.input.create.CreateProductVariantData;
 import util.input.CommandInput;
 import util.input.IdPair;
 import util.input.update.UpdateFieldData;
-import util.input.update.UpdateInput;
 
 public class CommandCreator {
 
@@ -154,8 +153,8 @@ public class CommandCreator {
         };
     }
 
-    private UpdateInput<UpdateFieldData> updateInput(CommandInput<?> input) {
-        return (UpdateInput<UpdateFieldData>) input.getParameter();
+    private UpdateFieldData updateInput(CommandInput<?> input) {
+        return (UpdateFieldData) input.getParameter();
     }
 
 }

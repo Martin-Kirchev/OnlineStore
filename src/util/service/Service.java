@@ -1,12 +1,12 @@
 package util.service;
 
-import util.input.update.UpdateInput;
+import util.input.update.UpdateFieldData;
 import util.result.Result;
 
-public interface Service<C, U> {
+public interface Service<C> {
 
     Result create(C input);
     Result delete(int id);
-    Result update(UpdateInput<U> input);
+    Result update(UpdateFieldData input);
 
 }

@@ -17,7 +17,7 @@ import util.result.ResultState;
 import util.service.BaseService;
 
 
-public class OrderService extends BaseService<Order, CreateOrderData, UpdateFieldData> {
+public class OrderService extends BaseService<Order, CreateOrderData> {
 
     private final OrderRepository orderRepository;
     private final OrderValidator orderValidator;
