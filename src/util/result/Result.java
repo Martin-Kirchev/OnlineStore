@@ -20,7 +20,7 @@ public class Result {
         this.data = null;
     }
 
-    public static Result successful(String message, String data) {
+    public static Result successful(String message, Object data) {
 
         return new Result(ResultState.SUCCESSFUL, message, data);
     }
@@ -30,7 +30,7 @@ public class Result {
         return new Result(ResultState.SUCCESSFUL, message);
     }
 
-    public static Result failed(String message, String... data) {
+    public static Result failed(String message, Object data) {
 
         return new Result(ResultState.FAILED, message, data);
     }
@@ -51,4 +51,5 @@ public class Result {
     public Object getData() {
         return data;
     }
+
 }
