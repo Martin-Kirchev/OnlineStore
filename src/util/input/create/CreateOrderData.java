@@ -8,10 +8,7 @@ public class CreateOrderData {
     private final CreatePaymentData payment;
     private final LinkedList<CreateOrderItemData> items;
 
-    public CreateOrderData(
-            int userID,
-            CreatePaymentData payment,
-            LinkedList<CreateOrderItemData> items
+    public CreateOrderData(int userID, CreatePaymentData payment, LinkedList<CreateOrderItemData> items
     ) {
         this.userID = userID;
         this.payment = payment;
