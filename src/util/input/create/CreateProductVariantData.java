@@ -1,25 +1,32 @@
 package util.input.create;
 
-import product.variant.ProductVariant;
-import product.variant.combination.ProductVariantCombination;
-
 import java.util.LinkedList;
 
 public class CreateProductVariantData {
 
-    private final ProductVariant variant;
-    private final LinkedList<ProductVariantCombination> combinations;
+    private final String productName;
+    private final int quantity;
+    private final LinkedList<CreateProductVariantCombinationData> combinations;
 
-    public CreateProductVariantData(ProductVariant variant, LinkedList<ProductVariantCombination> combinations) {
-        this.variant = variant;
+    public CreateProductVariantData(
+            String productName,
+            int quantity,
+            LinkedList<CreateProductVariantCombinationData> combinations
+    ) {
+        this.productName = productName;
+        this.quantity = quantity;
         this.combinations = combinations;
     }
 
-    public ProductVariant getVariant() {
-        return variant;
+    public String getProductName() {
+        return productName;
     }
 
-    public LinkedList<ProductVariantCombination> getCombinations() {
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public LinkedList<CreateProductVariantCombinationData> getCombinations() {
         return combinations;
     }
 }

@@ -1,23 +1,26 @@
 package util.input.create;
 
-import product.Product;
-import product.price.ProductPrice;
-
 public class CreateProductData {
 
-    private final Product product;
-    private final ProductPrice initialPrice;
+    private final String name;
+    private final String description;
+    private final double initialPrice;
 
-    public CreateProductData(Product product, ProductPrice initialPrice) {
-        this.product = product;
+    public CreateProductData(String name, String description, double initialPrice) {
+        this.name = name;
+        this.description = description;
         this.initialPrice = initialPrice;
     }
 
-    public Product getProduct() {
-        return product;
+    public String getName() {
+        return name;
     }
 
-    public ProductPrice getInitialPrice() {
+    public String getDescription() {
+        return description;
+    }
+
+    public double getInitialPrice() {
         return initialPrice;
     }
 }

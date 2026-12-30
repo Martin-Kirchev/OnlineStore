@@ -1,32 +1,32 @@
 package util.input.create;
 
-import order.Order;
-import order.item.OrderItem;
-import payment.Payment;
-
 import java.util.LinkedList;
 
 public class CreateOrderData {
 
-    private final Order order;
-    private final Payment payment;
-    private final LinkedList<OrderItem> items;
+    private final int userID;
+    private final CreatePaymentData payment;
+    private final LinkedList<CreateOrderItemData> items;
 
-    public CreateOrderData(Order order, Payment payment, LinkedList<OrderItem> items) {
-        this.order = order;
+    public CreateOrderData(
+            int userID,
+            CreatePaymentData payment,
+            LinkedList<CreateOrderItemData> items
+    ) {
+        this.userID = userID;
         this.payment = payment;
         this.items = items;
     }
 
-    public Order getOrder() {
-        return order;
+    public int getUserID() {
+        return userID;
     }
 
-    public Payment getPayment() {
+    public CreatePaymentData getPayment() {
         return payment;
     }
 
-    public LinkedList<OrderItem> getItems() {
+    public LinkedList<CreateOrderItemData> getItems() {
         return items;
     }
 }
